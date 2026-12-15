@@ -27,10 +27,10 @@ footer{text-align:center;color:#71809f;font-size:11px;margin:18px 0}
 <body><main class="app">
 <header><div class="brand"><div class="logo">∑</div> MATH QUEST</div><div class="pill">⭐ <span id="headerXP">0</span> XP</div></header>
 <section id="home" class="screen active">
-<div class="hero"><div class="eyebrow">Tu aventura matemática</div><h1>¡Cada reto te hace<br>más fuerte!</h1><p>Entrena un poco cada día, sube de nivel y conquista las matemáticas.</p><div class="stats"><div class="stat"><b id="level">1</b>NIVEL</div><div class="stat"><b id="streak">0 🔥</b>RACHA</div><div class="stat"><b id="accuracy">—</b>ACIERTO</div></div></div>
+<div class="hero"><div class="eyebrow">Tu aventura matemática · Edelvives</div><h1>¡Cada reto te hace<br>más fuerte!</h1><p>Entrena un poco cada día, sube de nivel y conquista las matemáticas.</p><div class="stats"><div class="stat"><b id="level">1</b>NIVEL</div><div class="stat"><b id="streak">0 🔥</b>RACHA</div><div class="stat"><b id="accuracy">—</b>ACIERTO</div></div></div>
 <div class="section-title"><h2>🎯 Misión de hoy</h2><small>10 preguntas · 5–8 min</small></div>
-<div class="daily"><div class="daily-icon">🚀</div><div class="grow"><h3>Despegue diario</h3><p>Una mezcla de cálculo, lógica y retos.</p></div><button class="primary" onclick="startQuiz('daily')">Jugar</button></div>
-<div class="section-title"><h2>Explora tus mundos</h2><small>Elige tu desafío</small></div>
+<div class="daily"><div class="daily-icon">🚀</div><div class="grow"><h3>Despegue diario</h3><p>Repasa cálculo y los contenidos ya preparados del libro.</p></div><button class="primary" onclick="startQuiz('daily')">Jugar</button></div>
+<div class="section-title"><h2>Las 9 unidades del libro</h2><small>Programa completo · contenidos por incorporar</small></div>
 <div class="grid" id="modules"></div>
 <div class="bottom"><button class="active" onclick="showScreen('home',this)">🏠 Inicio</button><button onclick="showScreen('progress',this)">🏆 Progreso</button><button onclick="showScreen('profile',this)">⚙️ Ajustes</button></div>
 </section>
@@ -44,22 +44,24 @@ footer{text-align:center;color:#71809f;font-size:11px;margin:18px 0}
 <div class="bottom"><button onclick="showScreen('home',this)">🏠 Inicio</button><button class="active">🏆 Progreso</button><button onclick="showScreen('profile',this)">⚙️ Ajustes</button></div></section>
 <section id="profile" class="screen"><div class="topline"><button class="back" onclick="goHome()">‹</button><h2>⚙️ Ajustes</h2></div>
 <div class="panel"><h3>Tu perfil</h3><label style="color:var(--muted);font-size:13px">Nombre del jugador</label><input id="playerName" maxlength="20" placeholder="Aventurero" style="display:block;width:100%;margin:8px 0 15px;background:#263653;border:1px solid #405273;border-radius:12px;padding:13px;color:white;font:inherit"><button class="primary" onclick="saveName()">Guardar nombre</button></div>
-<div class="panel"><h3>Sobre Math Quest</h3><p style="color:var(--muted);font-size:13px;line-height:1.5">Primera versión de práctica matemática. Incluye cálculo básico y contenidos habituales de 6.º de Primaria. El progreso se guarda en este dispositivo.</p><button class="secondary" onclick="resetProgress()">Reiniciar progreso</button></div>
+<div class="panel"><h3>Sobre Math Quest</h3><p style="color:var(--muted);font-size:13px;line-height:1.5">Math Quest sigue la estructura de ¡Ay! ¡Que me parto! Matemáticas 6 (Edelvives). Las unidades están organizadas según el índice del libro. Los ejercicios se activan cuando tenemos el contenido de referencia; por ahora, la Unidad 2 y el cálculo básico están disponibles. El progreso se guarda en este dispositivo.</p><button class="secondary" onclick="resetProgress()">Reiniciar progreso</button></div>
 <div class="bottom"><button onclick="showScreen('home',this)">🏠 Inicio</button><button onclick="showScreen('progress',this)">🏆 Progreso</button><button class="active">⚙️ Ajustes</button></div></section>
 <footer>Math Quest · Aprende jugando ✨</footer>
 </main>
 <script>
 const subjects=[
-{id:'basics',name:'Cálculo rápido',emoji:'⚡',desc:'Tablas, multiplicaciones y divisiones',topics:['multiplication','division']},
-{id:'numbers',name:'Números',emoji:'🔢',desc:'Decimales, negativos y operaciones',topics:['decimal','negative','order']},
-{id:'fractions',name:'Fracciones',emoji:'🍕',desc:'Comparar, simplificar y operar',topics:['fraction']},
-{id:'divisibility',name:'Múltiplos y divisores',emoji:'🧩',desc:'Primos, MCD y MCM',topics:['divisibility']},
-{id:'percent',name:'Porcentajes',emoji:'💯',desc:'Descuentos y proporciones',topics:['percent']},
-{id:'geometry',name:'Geometría',emoji:'📐',desc:'Áreas, perímetros y ángulos',topics:['geometry']},
-{id:'measures',name:'Medidas',emoji:'📏',desc:'Unidades y conversiones',topics:['measures']},
-{id:'logic',name:'Lógica',emoji:'🧠',desc:'Secuencias y problemas',topics:['logic']}
+{id:'basics',name:'Entrenamiento básico',emoji:'⚡',desc:'Tablas, multiplicaciones y divisiones',topics:['multiplication','division'],available:true,tag:'Disponible'},
+{id:'u1',name:'1 · Una entre cien mil millones',emoji:'🔢',desc:'Números de más de seis cifras · Sumar y restar',topics:[],available:false,tag:'Contenido pendiente'},
+{id:'u2',name:'2 · Divide y vencerás',emoji:'🧩',desc:'Múltiplos, divisores, divisibilidad, primos, m.c.m. y m.c.d.',topics:['multiples','divisors','divisibility','primes','lcm','gcd'],available:true,tag:'Disponible · páginas 26–39'},
+{id:'u3',name:'3 · A una décima del oro',emoji:'🍕',desc:'Fracciones · comparar, ordenar y representar',topics:[],available:false,tag:'Contenido pendiente'},
+{id:'u4',name:'4 · En la exacta proporción',emoji:'⚖️',desc:'Magnitudes proporcionales',topics:[],available:false,tag:'Contenido pendiente'},
+{id:'u5',name:'5 · Tan iguales, tan diferentes',emoji:'📍',desc:'Coordenadas cartesianas · traslaciones',topics:[],available:false,tag:'Contenido pendiente'},
+{id:'u6',name:'6 · Es hora de dar un giro',emoji:'📐',desc:'Medir ángulos · operaciones con ángulos',topics:[],available:false,tag:'Contenido pendiente'},
+{id:'u7',name:'7 · El mejor brik',emoji:'🧊',desc:'Volúmenes y capacidades · poliedros',topics:[],available:false,tag:'Contenido pendiente'},
+{id:'u8',name:'8 · Un trébol de cuatro hojas',emoji:'📊',desc:'Recoger y organizar datos estadísticos',topics:[],available:false,tag:'Contenido pendiente'},
+{id:'u9',name:'9 · Virus y bacterias',emoji:'🧠',desc:'Patrones · programar secuencias',topics:[],available:false,tag:'Contenido pendiente'}
 ];
-const topicNames={multiplication:'Multiplicación',division:'División',decimal:'Decimales',negative:'Números negativos',order:'Operaciones',fraction:'Fracciones',divisibility:'Divisibilidad',percent:'Porcentajes',geometry:'Geometría',measures:'Medidas',logic:'Lógica'};
+const topicNames={multiplication:'Multiplicación',division:'División',multiples:'Múltiplos',divisors:'Divisores',divisibility:'Criterios de divisibilidad',primes:'Números primos y compuestos',lcm:'Mínimo común múltiplo (m.c.m.)',gcd:'Máximo común divisor (m.c.d.)'};
 let data=JSON.parse(localStorage.getItem('mqData')||'{}');
 Object.assign(data,{xp:data.xp||0,answered:data.answered||0,correct:data.correct||0,streak:data.streak||0,byTopic:data.byTopic||{},days:data.days||[],name:data.name||''});
 let run={questions:[],index:0,xp:0,correct:0,locked:false,subject:'daily'};
@@ -73,6 +75,12 @@ let a,b,n,ans;
 switch(topic){
 case'multiplication':a=rnd(2,12);b=rnd(2,12);return mc(`${a} × ${b} = ?`,a*b,`${a} grupos de ${b} son ${a*b}.`);
 case'division':b=rnd(2,12);ans=rnd(2,12);a=b*ans;return mc(`${a} ÷ ${b} = ?`,ans,`Porque ${b} × ${ans} = ${a}.`);
+case'multiples':{let x=rnd(3,12),k=rnd(2,9),v=x*k;return mc(`¿Cuál de estos números es múltiplo de ${x}?`,v,`${x} × ${k} = ${v}; por tanto, ${v} es múltiplo de ${x}.`,[String(v),String(v+1),String(v+2),String(v+5)])}
+case'divisors':{let x=[18,20,24,28,30,36,40,42,45,48,54,60][rnd(0,11)],ds=[];for(let i=1;i<=x;i++)if(x%i===0)ds.push(i);let good=ds[rnd(0,ds.length-1)],bad=[x+1,x-1,x+2].map(String);return mc(`¿Cuál es divisor de ${x}?`,good,`${x} ÷ ${good} = ${x/good}; la división es exacta.`,[String(good),...bad])}
+case'divisibility':{let x=[120,135,248,315,420,528,630,715,924,990][rnd(0,9)],d=[2,3,4,5,9,10,11][rnd(0,6)],ok=x%d===0;let good=ok?`Sí, porque ${x} ÷ ${d} es exacta.`:`No, porque ${x} ÷ ${d} no es exacta.`;let opts=[good,ok?`No, porque termina en cifra impar.`:`Sí, porque la suma de sus cifras es múltiplo de ${d}.`,`Sí, todos los números son divisibles por ${d}.`,`No, ningún número de tres cifras es divisible por ${d}.`];return mc(`¿Es ${x} divisible por ${d}?`,good, d===2?'Para 2, la última cifra debe ser par.':d===3||d===9?'Para 3 o 9, sumamos sus cifras y comprobamos la divisibilidad.':d===5?'Para 5, debe terminar en 0 o 5.':d===10?'Para 10, debe terminar en 0.':d===4?'Para 4, las dos últimas cifras deben formar un múltiplo de 4.':`Comprobamos la división: ${x} ÷ ${d} ${ok?'es':'no es'} exacta.`,opts)}
+case'primes':{let primes=[2,3,5,7,11,13,17,19,23,29,31,37,41,43,47],comps=[4,6,8,9,10,12,14,15,16,18,20,21,22,24,25,27,28,30,32,33,35,36,38,39,40,42,44,45,46,48,49],isPrime=Math.random()<.5,n=isPrime?primes[rnd(0,primes.length-1)]:comps[rnd(0,comps.length-1)],good=isPrime?'Primo':'Compuesto';return mc(`El número ${n} es…`,good,isPrime?`${n} solo tiene dos divisores: 1 y ${n}.`:`${n} tiene más de dos divisores; por ejemplo, admite una descomposición en factores.`,[good,isPrime?'Compuesto':'Primo','Ni primo ni compuesto','Divisible solo por 1'])}
+case'lcm':{let a=[4,6,8,9,10,12][rnd(0,5)],b=[3,4,5,6,8,9,10,12][rnd(0,7)],g=(x,y)=>y?g(y,x%y):x,ans=a*b/g(a,b);return mc(`Calcula el m.c.m. de ${a} y ${b}.`,ans,`El mínimo común múltiplo es el menor múltiplo positivo que comparten ${a} y ${b}.`)}
+case'gcd':{let a=[12,18,20,24,28,30,36,40,42,48,54,60][rnd(0,11)],b=[12,15,18,20,24,27,30,36,40,45,48,54][rnd(0,11)],g=(x,y)=>y?g(y,x%y):x,ans=g(a,b);return mc(`Calcula el m.c.d. de ${a} y ${b}.`,ans,`El máximo común divisor es el mayor número que divide exactamente a ${a} y a ${b}.`)}
 case'decimal':a=rnd(11,99)/10;b=rnd(11,99)/10;ans=+(a+b).toFixed(1);return mc(`${a.toFixed(1).replace('.',',')} + ${b.toFixed(1).replace('.',',')} = ?`,ans,`Suma décimas y unidades: ${ans.toFixed(1).replace('.',',')}.`);
 case'negative':a=rnd(-15,15);b=rnd(-12,12);ans=a+b;return mc(`(${a}) + (${b}) = ?`,ans,`En la recta numérica, el resultado es ${ans}.`);
 case'order':a=rnd(2,9);b=rnd(2,9);n=rnd(2,10);ans=a+b*n;return mc(`${a} + ${b} × ${n} = ?`,ans,`Primero la multiplicación: ${b*n}; después sumamos ${a}.`);
@@ -84,8 +92,9 @@ case'measures':{let m=rnd(1,9);return mc(`${m} m = ¿cuántos centímetros?`,m*1
 case'logic':{let start=rnd(1,10),step=rnd(2,8);return mc(`Completa la serie: ${start}, ${start+step}, ${start+2*step}, ___`,start+3*step,`Sumamos ${step} cada vez.`)}
 }
 }
-function buildTopics(id){if(id==='daily')return ['multiplication','division','decimal','fraction','percent','geometry','logic','negative','measures','order'];return subjects.find(s=>s.id===id).topics}
+function buildTopics(id){if(id==='daily')return ['multiplication','division','multiples','divisors','divisibility','primes','lcm','gcd'];return subjects.find(s=>s.id===id).topics}
 function startQuiz(id){
+if(id!=='daily'&&!subjects.find(s=>s.id===id)?.available){alert('Esta unidad ya está en el programa, pero activaremos sus ejercicios cuando compartas las páginas de materia.');return}
 run={questions:[],index:0,xp:0,correct:0,locked:false,subject:id};
 let topics=buildTopics(id);for(let i=0;i<10;i++){let t=topics[i%topics.length];run.questions.push({...generate(t),topic:t})}
 document.getElementById('gameTitle').textContent=id==='daily'?'🚀 Despegue diario':subjects.find(s=>s.id===id).name;
@@ -130,7 +139,7 @@ document.getElementById('mastery').innerHTML=subjects.map(s=>{let total=0,correc
 }
 function saveName(){data.name=document.getElementById('playerName').value.trim();save();alert('¡Nombre guardado!')}
 function resetProgress(){if(confirm('¿Seguro que quieres borrar todo el progreso?')){localStorage.removeItem('mqData');location.reload()}}
-function init(){document.getElementById('modules').innerHTML=subjects.map(s=>`<button class="module" onclick="startQuiz('${s.id}')"><div class="emoji">${s.emoji}</div><h3>${s.name}</h3><p>${s.desc}</p><div class="bar"><span style="width:${Math.max(0,...s.topics.map(t=>{let v=data.byTopic[t]||{a:0,c:0};return v.a?Math.round(v.c/v.a*100):0}))}%"></span></div></button>`).join('');document.getElementById('playerName').value=data.name;renderStats();renderProgress()}
+function init(){document.getElementById('modules').innerHTML=subjects.map(s=>`<button class="module" style="opacity:${s.available?1:.72}" onclick="startQuiz('${s.id}')"><div class="emoji">${s.emoji}</div><h3>${s.name}</h3><p>${s.desc}</p><p style="margin-top:8px;color:${s.available?'var(--green)':'var(--yellow)'};font-weight:800">${s.tag}</p><div class="bar"><span style="width:${Math.max(0,...s.topics.map(t=>{let v=data.byTopic[t]||{a:0,c:0};return v.a?Math.round(v.c/v.a*100):0}))}%"></span></div></button>`).join('');document.getElementById('playerName').value=data.name;renderStats();renderProgress()}
 init();
 if('serviceWorker' in navigator && location.protocol!=='file:'){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))}
 </script></body></html>
