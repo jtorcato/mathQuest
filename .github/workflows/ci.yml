@@ -1,0 +1,28 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify:
+    name: Validar matemáticas, lógica y PWA
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Comprobar sintaxis de módulos JS y Service Worker
+        run: |
+          for file in public/sw.js public/js/*.js public/js/generators/*.js; do
+            node --check "$file"
+          done
+
+      - name: Ejecutar tests automatizados
+        run: node --test tests/*.test.mjs

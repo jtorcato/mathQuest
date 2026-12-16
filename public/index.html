@@ -1,145 +1,213 @@
 <!doctype html>
 <html lang="es">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#10172b"><meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Math Quest">
-<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
-<title>Math Quest</title>
-<style>
-:root{--bg:#0d1427;--panel:#17223c;--panel2:#202e4d;--ink:#f4f7ff;--muted:#a9b5ce;--purple:#9b8cff;--cyan:#54d9d2;--yellow:#ffd166;--pink:#ff7b9c;--green:#63e6a4}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 85% -5%,#293866 0,transparent 42%),var(--bg);color:var(--ink);font-family:ui-rounded,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
-button{font:inherit;border:0;cursor:pointer}.app{max-width:760px;margin:auto;padding:env(safe-area-inset-top) 18px calc(28px + env(safe-area-inset-bottom))}
-header{display:flex;align-items:center;justify-content:space-between;padding:18px 0 12px}.brand{display:flex;gap:10px;align-items:center;font-weight:900;font-size:21px;letter-spacing:-.6px}.logo{width:42px;height:42px;border-radius:14px;background:linear-gradient(135deg,#a18bff,#4edbd0);display:grid;place-items:center;color:#111a30;font-size:24px;box-shadow:0 7px 25px #6b70ff55}.pill{background:#263451;border:1px solid #394866;padding:8px 11px;border-radius:20px;font-size:13px;color:var(--yellow);font-weight:800}
-.hero{padding:23px;border-radius:25px;background:linear-gradient(135deg,#6959c9,#354c91 65%,#247d91);position:relative;overflow:hidden;box-shadow:0 14px 35px #050a1a66}.hero:after{content:"✦";position:absolute;right:20px;top:8px;font-size:92px;color:#ffffff22}.eyebrow{text-transform:uppercase;letter-spacing:1.6px;font-size:11px;font-weight:900;opacity:.85}.hero h1{font-size:29px;line-height:1.08;margin:9px 0}.hero p{margin:0;color:#e3e7ff;max-width:390px;font-size:14px}.stats{display:flex;gap:9px;margin-top:18px}.stat{background:#101a3780;padding:9px 12px;border-radius:13px;font-size:12px}.stat b{display:block;font-size:17px}
-.section-title{display:flex;justify-content:space-between;align-items:end;margin:25px 2px 12px}.section-title h2{margin:0;font-size:19px}.section-title small{color:var(--muted)}
-.daily{background:var(--panel);border:1px solid #2b3a5b;border-radius:20px;padding:17px;display:flex;align-items:center;gap:14px}.daily-icon{width:55px;height:55px;border-radius:17px;background:#26375a;display:grid;place-items:center;font-size:27px}.daily .grow{flex:1}.daily h3{margin:0 0 4px;font-size:16px}.daily p{margin:0;color:var(--muted);font-size:12px}.primary{background:linear-gradient(100deg,#a28cff,#6f9aff);color:#11172b;font-weight:900;padding:13px 18px;border-radius:14px;box-shadow:0 6px 16px #7770ff33}.secondary{background:#2a3959;color:var(--ink);padding:11px 15px;border-radius:13px;font-weight:750}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.module{background:var(--panel);border:1px solid #2b3a5b;border-radius:19px;padding:15px;text-align:left;color:var(--ink);min-height:135px;transition:.15s}.module:active{transform:scale(.98)}.module .emoji{font-size:27px}.module h3{font-size:15px;margin:9px 0 3px}.module p{font-size:11px;color:var(--muted);margin:0}.bar{height:6px;border-radius:9px;background:#303e5c;margin-top:12px;overflow:hidden}.bar span{display:block;height:100%;background:linear-gradient(90deg,var(--cyan),var(--purple));width:0}
-.bottom{display:flex;justify-content:space-around;background:#131e35;border:1px solid #2b3a5b;border-radius:18px;padding:11px;margin:25px 0 0}.bottom button{background:none;color:var(--muted);font-size:12px}.bottom button.active{color:var(--cyan);font-weight:900}
-.screen{display:none}.screen.active{display:block}.topline{display:flex;align-items:center;gap:12px;padding:18px 0}.back{background:#263451;color:white;border-radius:12px;width:40px;height:40px;font-size:20px}.topline h2{margin:0;font-size:20px}
-.quizbox{margin-top:16px;background:var(--panel);border:1px solid #2b3a5b;border-radius:24px;padding:20px}.qmeta{display:flex;justify-content:space-between;color:var(--muted);font-size:12px}.qprogress{height:7px;background:#303e5c;border-radius:8px;margin:12px 0 25px;overflow:hidden}.qprogress span{display:block;height:100%;background:var(--cyan);width:0}.question{font-size:clamp(25px,6vw,36px);font-weight:900;text-align:center;line-height:1.25;margin:28px 0}.answers{display:grid;grid-template-columns:1fr 1fr;gap:10px}.answer{background:#263653;border:2px solid #344565;color:var(--ink);border-radius:15px;padding:16px 8px;font-size:18px;font-weight:850;min-height:58px}.answer.correct{border-color:var(--green);background:#17483e}.answer.wrong{border-color:var(--pink);background:#51263b}.feedback{min-height:56px;padding:14px 5px 0;text-align:center;color:var(--muted);font-size:14px}.quiz-actions{display:flex;justify-content:center;margin-top:10px}
-.result{text-align:center;padding:25px 10px}.result .big{font-size:60px}.result h2{font-size:26px;margin:7px}.result p{color:var(--muted)}
-.panel{background:var(--panel);border:1px solid #2b3a5b;border-radius:20px;padding:17px;margin-bottom:12px}.panel h3{margin:0 0 12px}.rowline{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #2a3855;color:var(--muted);font-size:14px}.rowline:last-child{border:0}.rowline b{color:var(--ink)}
-.badges{display:flex;gap:9px;flex-wrap:wrap}.badgeitem{background:#263653;border-radius:14px;padding:11px;font-size:12px}.badgeitem span{font-size:22px;display:block;margin-bottom:4px}
-footer{text-align:center;color:#71809f;font-size:11px;margin:18px 0}
-@media(min-width:600px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.hero{padding:30px}.hero h1{font-size:35px}}
-</style></head>
-<body><main class="app">
-<header><div class="brand"><div class="logo">∑</div> MATH QUEST</div><div class="pill">⭐ <span id="headerXP">0</span> XP</div></header>
-<section id="home" class="screen active">
-<div class="hero"><div class="eyebrow">Tu aventura matemática · Edelvives</div><h1>¡Cada reto te hace<br>más fuerte!</h1><p>Entrena un poco cada día, sube de nivel y conquista las matemáticas.</p><div class="stats"><div class="stat"><b id="level">1</b>NIVEL</div><div class="stat"><b id="streak">0 🔥</b>RACHA</div><div class="stat"><b id="accuracy">—</b>ACIERTO</div></div></div>
-<div class="section-title"><h2>🎯 Misión de hoy</h2><small>10 preguntas · 5–8 min</small></div>
-<div class="daily"><div class="daily-icon">🚀</div><div class="grow"><h3>Despegue diario</h3><p>Repasa cálculo y los contenidos ya preparados del libro.</p></div><button class="primary" onclick="startQuiz('daily')">Jugar</button></div>
-<div class="section-title"><h2>Las 9 unidades del libro</h2><small>Programa completo · contenidos por incorporar</small></div>
-<div class="grid" id="modules"></div>
-<div class="bottom"><button class="active" onclick="showScreen('home',this)">🏠 Inicio</button><button onclick="showScreen('progress',this)">🏆 Progreso</button><button onclick="showScreen('profile',this)">⚙️ Ajustes</button></div>
-</section>
-<section id="game" class="screen">
-<div class="topline"><button class="back" onclick="goHome()">‹</button><div><h2 id="gameTitle">Desafío</h2><small id="gameSub" style="color:var(--muted)">¡Tú puedes!</small></div></div>
-<div class="quizbox"><div class="qmeta"><span id="qcount">Pregunta 1/10</span><span>⭐ <b id="runXP">0</b> XP</span></div><div class="qprogress"><span id="qbar"></span></div><div class="question" id="question">7 × 8 = ?</div><div class="answers" id="answers"></div><div class="feedback" id="feedback">Elige una respuesta.</div><div class="quiz-actions"><button class="primary" id="nextBtn" style="display:none" onclick="nextQuestion()">Siguiente →</button></div></div>
-</section>
-<section id="progress" class="screen"><div class="topline"><button class="back" onclick="goHome()">‹</button><h2>🏆 Tu progreso</h2></div>
-<div class="panel"><h3>Tu aventura</h3><div class="rowline"><span>Experiencia total</span><b id="pXP">0 XP</b></div><div class="rowline"><span>Preguntas respondidas</span><b id="pAnswered">0</b></div><div class="rowline"><span>Respuestas correctas</span><b id="pCorrect">0</b></div><div class="rowline"><span>Precisión</span><b id="pAccuracy">—</b></div><div class="rowline"><span>Racha actual</span><b id="pStreak">0 días</b></div></div>
-<div class="panel"><h3>Medallas desbloqueadas</h3><div class="badges" id="badges"></div></div><div class="panel"><h3>Dominio por materia</h3><div id="mastery"></div></div>
-<div class="bottom"><button onclick="showScreen('home',this)">🏠 Inicio</button><button class="active">🏆 Progreso</button><button onclick="showScreen('profile',this)">⚙️ Ajustes</button></div></section>
-<section id="profile" class="screen"><div class="topline"><button class="back" onclick="goHome()">‹</button><h2>⚙️ Ajustes</h2></div>
-<div class="panel"><h3>Tu perfil</h3><label style="color:var(--muted);font-size:13px">Nombre del jugador</label><input id="playerName" maxlength="20" placeholder="Aventurero" style="display:block;width:100%;margin:8px 0 15px;background:#263653;border:1px solid #405273;border-radius:12px;padding:13px;color:white;font:inherit"><button class="primary" onclick="saveName()">Guardar nombre</button></div>
-<div class="panel"><h3>Sobre Math Quest</h3><p style="color:var(--muted);font-size:13px;line-height:1.5">Math Quest sigue la estructura de ¡Ay! ¡Que me parto! Matemáticas 6 (Edelvives). Las unidades están organizadas según el índice del libro. Los ejercicios se activan cuando tenemos el contenido de referencia; por ahora, la Unidad 2 y el cálculo básico están disponibles. El progreso se guarda en este dispositivo.</p><button class="secondary" onclick="resetProgress()">Reiniciar progreso</button></div>
-<div class="bottom"><button onclick="showScreen('home',this)">🏠 Inicio</button><button onclick="showScreen('progress',this)">🏆 Progreso</button><button class="active">⚙️ Ajustes</button></div></section>
-<footer>Math Quest · Aprende jugando ✨</footer>
-</main>
-<script>
-const subjects=[
-{id:'basics',name:'Entrenamiento básico',emoji:'⚡',desc:'Tablas, multiplicaciones y divisiones',topics:['multiplication','division'],available:true,tag:'Disponible'},
-{id:'u1',name:'1 · Una entre cien mil millones',emoji:'🔢',desc:'Números de más de seis cifras · Sumar y restar',topics:[],available:false,tag:'Contenido pendiente'},
-{id:'u2',name:'2 · Divide y vencerás',emoji:'🧩',desc:'Múltiplos, divisores, divisibilidad, primos, m.c.m. y m.c.d.',topics:['multiples','divisors','divisibility','primes','lcm','gcd'],available:true,tag:'Disponible · páginas 26–39'},
-{id:'u3',name:'3 · A una décima del oro',emoji:'🍕',desc:'Fracciones · comparar, ordenar y representar',topics:[],available:false,tag:'Contenido pendiente'},
-{id:'u4',name:'4 · En la exacta proporción',emoji:'⚖️',desc:'Magnitudes proporcionales',topics:[],available:false,tag:'Contenido pendiente'},
-{id:'u5',name:'5 · Tan iguales, tan diferentes',emoji:'📍',desc:'Coordenadas cartesianas · traslaciones',topics:[],available:false,tag:'Contenido pendiente'},
-{id:'u6',name:'6 · Es hora de dar un giro',emoji:'📐',desc:'Medir ángulos · operaciones con ángulos',topics:[],available:false,tag:'Contenido pendiente'},
-{id:'u7',name:'7 · El mejor brik',emoji:'🧊',desc:'Volúmenes y capacidades · poliedros',topics:[],available:false,tag:'Contenido pendiente'},
-{id:'u8',name:'8 · Un trébol de cuatro hojas',emoji:'📊',desc:'Recoger y organizar datos estadísticos',topics:[],available:false,tag:'Contenido pendiente'},
-{id:'u9',name:'9 · Virus y bacterias',emoji:'🧠',desc:'Patrones · programar secuencias',topics:[],available:false,tag:'Contenido pendiente'}
-];
-const topicNames={multiplication:'Multiplicación',division:'División',multiples:'Múltiplos',divisors:'Divisores',divisibility:'Criterios de divisibilidad',primes:'Números primos y compuestos',lcm:'Mínimo común múltiplo (m.c.m.)',gcd:'Máximo común divisor (m.c.d.)'};
-let data=JSON.parse(localStorage.getItem('mqData')||'{}');
-Object.assign(data,{xp:data.xp||0,answered:data.answered||0,correct:data.correct||0,streak:data.streak||0,byTopic:data.byTopic||{},days:data.days||[],name:data.name||''});
-let run={questions:[],index:0,xp:0,correct:0,locked:false,subject:'daily'};
-const rnd=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
-const shuffle=a=>a.sort(()=>Math.random()-.5);
-function save(){localStorage.setItem('mqData',JSON.stringify(data));renderStats()}
-function pickWrong(ans){let s=new Set([String(ans)]);while(s.size<4){let n=ans+rnd(-Math.max(10,Math.abs(ans)*.4),Math.max(10,Math.abs(ans)*.4));if(n!==ans)s.add(String(n))}return shuffle([...s])}
-function mc(q,a,explain,customOpts=null){let opts=customOpts||pickWrong(a);return{q,a:String(a),opts:shuffle([...opts]),explain}}
-function generate(topic){
-let a,b,n,ans;
-switch(topic){
-case'multiplication':a=rnd(2,12);b=rnd(2,12);return mc(`${a} × ${b} = ?`,a*b,`${a} grupos de ${b} son ${a*b}.`);
-case'division':b=rnd(2,12);ans=rnd(2,12);a=b*ans;return mc(`${a} ÷ ${b} = ?`,ans,`Porque ${b} × ${ans} = ${a}.`);
-case'multiples':{let x=rnd(3,12),k=rnd(2,9),v=x*k;return mc(`¿Cuál de estos números es múltiplo de ${x}?`,v,`${x} × ${k} = ${v}; por tanto, ${v} es múltiplo de ${x}.`,[String(v),String(v+1),String(v+2),String(v+5)])}
-case'divisors':{let x=[18,20,24,28,30,36,40,42,45,48,54,60][rnd(0,11)],ds=[];for(let i=1;i<=x;i++)if(x%i===0)ds.push(i);let good=ds[rnd(0,ds.length-1)],bad=[x+1,x-1,x+2].map(String);return mc(`¿Cuál es divisor de ${x}?`,good,`${x} ÷ ${good} = ${x/good}; la división es exacta.`,[String(good),...bad])}
-case'divisibility':{let x=[120,135,248,315,420,528,630,715,924,990][rnd(0,9)],d=[2,3,4,5,9,10,11][rnd(0,6)],ok=x%d===0;let good=ok?`Sí, porque ${x} ÷ ${d} es exacta.`:`No, porque ${x} ÷ ${d} no es exacta.`;let opts=[good,ok?`No, porque termina en cifra impar.`:`Sí, porque la suma de sus cifras es múltiplo de ${d}.`,`Sí, todos los números son divisibles por ${d}.`,`No, ningún número de tres cifras es divisible por ${d}.`];return mc(`¿Es ${x} divisible por ${d}?`,good, d===2?'Para 2, la última cifra debe ser par.':d===3||d===9?'Para 3 o 9, sumamos sus cifras y comprobamos la divisibilidad.':d===5?'Para 5, debe terminar en 0 o 5.':d===10?'Para 10, debe terminar en 0.':d===4?'Para 4, las dos últimas cifras deben formar un múltiplo de 4.':`Comprobamos la división: ${x} ÷ ${d} ${ok?'es':'no es'} exacta.`,opts)}
-case'primes':{let primes=[2,3,5,7,11,13,17,19,23,29,31,37,41,43,47],comps=[4,6,8,9,10,12,14,15,16,18,20,21,22,24,25,27,28,30,32,33,35,36,38,39,40,42,44,45,46,48,49],isPrime=Math.random()<.5,n=isPrime?primes[rnd(0,primes.length-1)]:comps[rnd(0,comps.length-1)],good=isPrime?'Primo':'Compuesto';return mc(`El número ${n} es…`,good,isPrime?`${n} solo tiene dos divisores: 1 y ${n}.`:`${n} tiene más de dos divisores; por ejemplo, admite una descomposición en factores.`,[good,isPrime?'Compuesto':'Primo','Ni primo ni compuesto','Divisible solo por 1'])}
-case'lcm':{let a=[4,6,8,9,10,12][rnd(0,5)],b=[3,4,5,6,8,9,10,12][rnd(0,7)],g=(x,y)=>y?g(y,x%y):x,ans=a*b/g(a,b);return mc(`Calcula el m.c.m. de ${a} y ${b}.`,ans,`El mínimo común múltiplo es el menor múltiplo positivo que comparten ${a} y ${b}.`)}
-case'gcd':{let a=[12,18,20,24,28,30,36,40,42,48,54,60][rnd(0,11)],b=[12,15,18,20,24,27,30,36,40,45,48,54][rnd(0,11)],g=(x,y)=>y?g(y,x%y):x,ans=g(a,b);return mc(`Calcula el m.c.d. de ${a} y ${b}.`,ans,`El máximo común divisor es el mayor número que divide exactamente a ${a} y a ${b}.`)}
-case'decimal':a=rnd(11,99)/10;b=rnd(11,99)/10;ans=+(a+b).toFixed(1);return mc(`${a.toFixed(1).replace('.',',')} + ${b.toFixed(1).replace('.',',')} = ?`,ans,`Suma décimas y unidades: ${ans.toFixed(1).replace('.',',')}.`);
-case'negative':a=rnd(-15,15);b=rnd(-12,12);ans=a+b;return mc(`(${a}) + (${b}) = ?`,ans,`En la recta numérica, el resultado es ${ans}.`);
-case'order':a=rnd(2,9);b=rnd(2,9);n=rnd(2,10);ans=a+b*n;return mc(`${a} + ${b} × ${n} = ?`,ans,`Primero la multiplicación: ${b*n}; después sumamos ${a}.`);
-case'fraction':{let den=[2,3,4,5,6,8,10][rnd(0,6)],num=rnd(1,den-1),k=rnd(2,5);let good=`${num*k}/${den*k}`;let distractors=[`${num*k}/${den}`,`${num}/${den*k}`,`${num+k}/${den+k}`];return mc(`¿Qué fracción es equivalente a ${num}/${den}?`,good,`Multiplicamos numerador y denominador por ${k}.`,[good,...distractors])}
-case'divisibility':{let x=[12,18,20,24,30,36,42,45,48,60][rnd(0,9)];let ds=[2,3,4,5,6,7,8,9,10].filter(v=>x%v===0);let good=ds[rnd(0,ds.length-1)];let wrong=shuffle([2,3,4,5,6,7,8,9,10].filter(v=>x%v!==0)).slice(0,3);return mc(`¿Cuál de estos números divide exactamente a ${x}?`,good,`${x} ÷ ${good} = ${x/good}, que es un número entero.`,[String(good),...wrong.map(String)])}
-case'percent':{let p=[10,20,25,50,75][rnd(0,4)],v=[20,40,60,80,100,120,200][rnd(0,6)];ans=v*p/100;return mc(`¿Cuánto es el ${p}% de ${v}?`,ans,`${p}% significa ${p}/100; el resultado es ${ans}.`)}
-case'geometry':{let l=rnd(3,12),w=rnd(2,10);return mc(`Rectángulo de ${l} cm × ${w} cm. ¿Cuál es su área?`,l*w,`Área = base × altura = ${l} × ${w} = ${l*w} cm².`)}
-case'measures':{let m=rnd(1,9);return mc(`${m} m = ¿cuántos centímetros?`,m*100,`1 metro son 100 centímetros; ${m} × 100 = ${m*100}.`)}
-case'logic':{let start=rnd(1,10),step=rnd(2,8);return mc(`Completa la serie: ${start}, ${start+step}, ${start+2*step}, ___`,start+3*step,`Sumamos ${step} cada vez.`)}
-}
-}
-function buildTopics(id){if(id==='daily')return ['multiplication','division','multiples','divisors','divisibility','primes','lcm','gcd'];return subjects.find(s=>s.id===id).topics}
-function startQuiz(id){
-if(id!=='daily'&&!subjects.find(s=>s.id===id)?.available){alert('Esta unidad ya está en el programa, pero activaremos sus ejercicios cuando compartas las páginas de materia.');return}
-run={questions:[],index:0,xp:0,correct:0,locked:false,subject:id};
-let topics=buildTopics(id);for(let i=0;i<10;i++){let t=topics[i%topics.length];run.questions.push({...generate(t),topic:t})}
-document.getElementById('gameTitle').textContent=id==='daily'?'🚀 Despegue diario':subjects.find(s=>s.id===id).name;
-document.getElementById('gameSub').textContent='10 retos · ¡Consigue XP!';
-showScreen('game');showQuestion();
-}
-function showQuestion(){
-let q=run.questions[run.index];run.locked=false;
-document.getElementById('qcount').textContent=`Pregunta ${run.index+1}/10`;
-document.getElementById('qbar').style.width=`${run.index/10*100}%`;
-document.getElementById('runXP').textContent=run.xp;
-document.getElementById('question').textContent=q.q;
-document.getElementById('feedback').textContent='Elige una respuesta.';
-document.getElementById('nextBtn').style.display='none';
-let wrap=document.getElementById('answers');wrap.innerHTML='';
-q.opts.forEach((v)=>{let btn=document.createElement('button');btn.className='answer';btn.textContent=v;btn.onclick=()=>answer(btn,v);wrap.appendChild(btn)});
-}
-function answer(btn,v){
-if(run.locked)return;run.locked=true;let q=run.questions[run.index],ok=String(v)===q.a;
-document.querySelectorAll('.answer').forEach(b=>{b.disabled=true;if(b.textContent===q.a)b.classList.add('correct')});
-if(!ok)btn.classList.add('wrong');else{run.correct++;run.xp+=10}
-document.getElementById('feedback').textContent=(ok?'✨ ¡Muy bien! +10 XP. ':'💡 ¡Buen intento! ')+q.explain;
-document.getElementById('nextBtn').style.display='inline-block';
-data.answered++;if(ok)data.correct++;data.byTopic[q.topic]=data.byTopic[q.topic]||{a:0,c:0};data.byTopic[q.topic].a++;if(ok)data.byTopic[q.topic].c++;
-}
-function nextQuestion(){if(run.index<9){run.index++;showQuestion()}else finishQuiz()}
-function finishQuiz(){
-data.xp+=run.xp;let today=new Date().toDateString();if(!data.days.includes(today)){data.days.push(today);data.days=data.days.slice(-30);data.streak=Math.min(data.streak+1,30)}
-save();document.getElementById('game').innerHTML=`<div class="result"><div class="big">${run.correct>=8?'🏆':run.correct>=5?'⭐':'💪'}</div><h2>${run.correct>=8?'¡Misión conquistada!':run.correct>=5?'¡Buen trabajo!':'¡Sigue entrenando!'}</h2><p>Has acertado ${run.correct} de 10 preguntas.</p><div class="stats" style="justify-content:center"><div class="stat"><b>+${run.xp}</b>XP ganados</div><div class="stat"><b>${run.correct*10}%</b>Precisión</div></div><p style="margin:22px 0">Cada práctica te acerca a tu próxima medalla.</p><button class="primary" onclick="restoreGame();goHome()">Volver al inicio</button> <button class="secondary" onclick="restoreGame();startQuiz('${run.subject}')">Otra ronda</button></div>`;
-renderStats();
-}
-const gameMarkup=document.getElementById('game').innerHTML;
-function restoreGame(){document.getElementById('game').innerHTML=gameMarkup}
-function showScreen(id,btn){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');if(btn){document.querySelectorAll('.bottom button').forEach(b=>b.classList.remove('active'));btn.classList.add('active')}if(id==='progress')renderProgress()}
-function goHome(){restoreGame();showScreen('home');}
-function renderStats(){document.getElementById('headerXP').textContent=data.xp;document.getElementById('level').textContent=Math.floor(data.xp/100)+1;document.getElementById('streak').textContent=data.streak+' 🔥';document.getElementById('accuracy').textContent=data.answered?Math.round(data.correct/data.answered*100)+'%':'—'}
-function renderProgress(){
-document.getElementById('pXP').textContent=data.xp+' XP';document.getElementById('pAnswered').textContent=data.answered;document.getElementById('pCorrect').textContent=data.correct;document.getElementById('pAccuracy').textContent=data.answered?Math.round(data.correct/data.answered*100)+'%':'—';document.getElementById('pStreak').textContent=data.streak+' días';
-let badges=[];if(data.answered>=1)badges.push(['🌱','Primer paso']);if(data.correct>=10)badges.push(['🎯','10 aciertos']);if(data.xp>=100)badges.push(['⚡','100 XP']);if(data.xp>=500)badges.push(['💎','500 XP']);if(data.streak>=3)badges.push(['🔥','3 días seguidos']);if(!badges.length)badges.push(['🔒','Tu primera medalla te espera']);
-document.getElementById('badges').innerHTML=badges.map(b=>`<div class="badgeitem"><span>${b[0]}</span>${b[1]}</div>`).join('');
-document.getElementById('mastery').innerHTML=subjects.map(s=>{let total=0,correct=0;s.topics.forEach(t=>{let v=data.byTopic[t]||{a:0,c:0};total+=v.a;correct+=v.c});let pct=total?Math.round(correct/total*100):0;return `<div class="rowline" style="display:block"><div style="display:flex;justify-content:space-between"><span>${s.emoji} ${s.name}</span><b>${total?pct+'%':'Sin datos'}</b></div><div class="bar"><span style="width:${pct}%"></span></div></div>`}).join('');
-}
-function saveName(){data.name=document.getElementById('playerName').value.trim();save();alert('¡Nombre guardado!')}
-function resetProgress(){if(confirm('¿Seguro que quieres borrar todo el progreso?')){localStorage.removeItem('mqData');location.reload()}}
-function init(){document.getElementById('modules').innerHTML=subjects.map(s=>`<button class="module" style="opacity:${s.available?1:.72}" onclick="startQuiz('${s.id}')"><div class="emoji">${s.emoji}</div><h3>${s.name}</h3><p>${s.desc}</p><p style="margin-top:8px;color:${s.available?'var(--green)':'var(--yellow)'};font-weight:800">${s.tag}</p><div class="bar"><span style="width:${Math.max(0,...s.topics.map(t=>{let v=data.byTopic[t]||{a:0,c:0};return v.a?Math.round(v.c/v.a*100):0}))}%"></span></div></button>`).join('');document.getElementById('playerName').value=data.name;renderStats();renderProgress()}
-init();
-if('serviceWorker' in navigator && location.protocol!=='file:'){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))}
-</script></body></html>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#10172b">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Math Quest">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="stylesheet" href="styles/app.css">
+  <title>Math Quest</title>
+</head>
+<body>
+  <main class="app">
+    <div class="update-banner" id="updateBanner" role="status" aria-live="polite" hidden>
+      <span>✨ Nueva versión de Math Quest disponible</span>
+      <div class="update-actions">
+        <button type="button" class="primary small-btn" id="updateApplyBtn">Actualizar</button>
+        <button type="button" class="secondary small-btn" id="updateDismissBtn" aria-label="Cerrar aviso">✕</button>
+      </div>
+    </div>
+
+    <header>
+      <div class="brand">
+        <div class="logo" aria-hidden="true">∑</div>
+        <span>MATH QUEST</span>
+      </div>
+      <div class="pill">⭐ <span id="headerXP">0</span> XP</div>
+    </header>
+
+    <section id="home" class="screen active">
+      <div class="hero">
+        <div class="eyebrow">Tu aventura matemática · Edelvives</div>
+        <h1 id="heroTitle">¡Cada reto te hace más fuerte!</h1>
+        <p>Entrena un poco cada día, sube de nivel y conquista las matemáticas.</p>
+        <div class="stats">
+          <div class="stat"><b id="level">1</b>NIVEL</div>
+          <div class="stat"><b id="streak">0 🔥</b>RACHA</div>
+          <div class="stat"><b id="accuracy">—</b>ACIERTO</div>
+        </div>
+        <div class="level-track">
+          <div class="level-track-head">
+            <span id="levelProgressText">0 / 100 XP para el nivel 2</span>
+            <button type="button" class="chip-btn" id="homeDifficultyChip">✨ Adaptativo</button>
+          </div>
+          <div class="hero-bar"><span id="levelBar"></span></div>
+        </div>
+      </div>
+
+      <div class="section-title">
+        <h2>🎯 Misión de hoy</h2>
+        <small id="dailyStatus">+25 XP bono diario</small>
+      </div>
+
+      <div class="daily">
+        <div class="daily-icon" aria-hidden="true">🚀</div>
+        <div class="grow">
+          <h3>Despegue diario</h3>
+          <p>Repasa cálculo y los contenidos ya preparados del libro.</p>
+        </div>
+        <button type="button" class="primary" id="dailyBtn">Jugar</button>
+      </div>
+
+      <div class="section-title">
+        <h2>Las 9 unidades del libro</h2>
+        <small>Programa completo · contenidos por incorporar</small>
+      </div>
+
+      <div class="grid" id="modules"></div>
+    </section>
+
+    <section id="game" class="screen">
+      <div class="topline">
+        <button type="button" class="back" data-back-home aria-label="Volver al inicio">‹</button>
+        <div>
+          <h2 id="gameTitle">Desafío</h2>
+          <small id="gameSub">¡Tú puedes!</small>
+        </div>
+      </div>
+
+      <div class="quizbox" id="quizPlay">
+        <div class="qmeta">
+          <span id="qcount">Pregunta 1/10</span>
+          <span class="qchip" id="qdiff">🌱 Explorador</span>
+          <span>⭐ <b id="runXP">0</b> XP</span>
+        </div>
+        <div class="qprogress"><span id="qbar"></span></div>
+        <div class="question" id="question">7 × 8 = ?</div>
+        <div class="answers" id="answers"></div>
+        <div class="feedback" id="feedback" aria-live="polite">Elige una respuesta.</div>
+        <div class="quiz-actions">
+          <button type="button" class="primary" id="nextBtn" hidden>Siguiente →</button>
+        </div>
+      </div>
+
+      <div class="result" id="quizResult" hidden>
+        <div class="big" id="resultEmoji" aria-hidden="true">🏆</div>
+        <h2 id="resultHeadline">¡Misión conquistada!</h2>
+        <p id="resultDetail">Has acertado 10 de 10 preguntas.</p>
+        <div class="celebration" id="resultLevelUp" hidden></div>
+        <div class="celebration bonus" id="resultBonus" hidden></div>
+        <div class="stats centered">
+          <div class="stat"><b id="resultXP">+100</b>XP ganados</div>
+          <div class="stat"><b id="resultPct">100%</b>Precisión</div>
+        </div>
+        <div class="result-badges" id="resultBadges" hidden></div>
+        <p class="result-note">Cada práctica te acerca a tu próxima medalla.</p>
+        <div class="quiz-actions">
+          <button type="button" class="primary" id="resultHomeBtn">Volver al inicio</button>
+          <button type="button" class="secondary" id="resultRetryBtn">Otra ronda</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="progress" class="screen">
+      <div class="topline">
+        <button type="button" class="back" data-back-home aria-label="Volver al inicio">‹</button>
+        <h2>🏆 Tu progreso</h2>
+      </div>
+
+      <div class="panel">
+        <h3>Tu aventura</h3>
+        <div class="rowline"><span>Experiencia total</span><b id="pXP">0 XP</b></div>
+        <div class="rowline"><span>Preguntas respondidas</span><b id="pAnswered">0</b></div>
+        <div class="rowline"><span>Respuestas correctas</span><b id="pCorrect">0</b></div>
+        <div class="rowline"><span>Precisión</span><b id="pAccuracy">—</b></div>
+        <div class="rowline"><span>Racha actual</span><b id="pStreak">0 días</b></div>
+        <div class="rowline"><span>Mejor racha</span><b id="pBestStreak">0 días</b></div>
+        <div class="rowline"><span>Rondas perfectas (10/10)</span><b id="pPerfect">0</b></div>
+      </div>
+
+      <div class="panel">
+        <h3>Medallas (<span id="badgeCount">0/9</span>)</h3>
+        <div class="badges" id="badges"></div>
+      </div>
+
+      <div class="panel">
+        <h3>Dominio por materia</h3>
+        <div id="mastery"></div>
+      </div>
+    </section>
+
+    <section id="profile" class="screen">
+      <div class="topline">
+        <button type="button" class="back" data-back-home aria-label="Volver al inicio">‹</button>
+        <h2>⚙️ Ajustes</h2>
+      </div>
+
+      <div class="panel">
+        <h3>Tu perfil</h3>
+        <label class="field-label" for="playerName">Nombre del jugador</label>
+        <input
+          id="playerName"
+          class="text-input"
+          type="text"
+          maxlength="20"
+          placeholder="Aventurero"
+          autocomplete="nickname"
+        >
+        <button type="button" class="primary" id="saveNameBtn">Guardar nombre</button>
+      </div>
+
+      <div class="panel">
+        <h3>Nivel de dificultad</h3>
+        <div class="difficulty-grid" id="difficultyGroup" role="radiogroup" aria-label="Nivel de dificultad">
+          <button type="button" class="diff-btn" data-difficulty="auto" role="radio" aria-checked="true">✨ Adaptativo</button>
+          <button type="button" class="diff-btn" data-difficulty="1" role="radio" aria-checked="false">🌱 Explorador</button>
+          <button type="button" class="diff-btn" data-difficulty="2" role="radio" aria-checked="false">🚀 Maestro</button>
+          <button type="button" class="diff-btn" data-difficulty="3" role="radio" aria-checked="false">👑 Campeón</button>
+        </div>
+        <p class="panel-copy diff-desc" id="difficultyDesc"></p>
+      </div>
+
+      <div class="panel">
+        <h3>Sobre Math Quest</h3>
+        <p class="panel-copy">
+          Math Quest sigue la estructura de ¡Ay! ¡Que me parto! Matemáticas 6 (Edelvives).
+          Las unidades están organizadas según el índice del libro. Los ejercicios se activan
+          cuando tenemos el contenido de referencia; por ahora, la Unidad 2 y el cálculo básico
+          están disponibles. El progreso se guarda en este dispositivo.
+        </p>
+        <button type="button" class="danger" id="resetProgressBtn">Reiniciar progreso</button>
+      </div>
+    </section>
+
+    <nav class="bottom" id="bottomNav" aria-label="Navegación principal">
+      <button type="button" data-screen="home" class="active" aria-current="page">🏠 Inicio</button>
+      <button type="button" data-screen="progress" aria-current="false">🏆 Progreso</button>
+      <button type="button" data-screen="profile" aria-current="false">⚙️ Ajustes</button>
+    </nav>
+
+    <footer>Math Quest · Aprende jugando ✨</footer>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <div class="modal-backdrop" id="modalBackdrop" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <h3 id="modalTitle">Confirmar</h3>
+      <p id="modalBody"></p>
+      <div class="modal-actions">
+        <button type="button" class="secondary" id="modalCancel">Cancelar</button>
+        <button type="button" class="danger" id="modalConfirm">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
