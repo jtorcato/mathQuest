@@ -3,7 +3,9 @@ import {
   pickOne,
   pickUnique,
   gcd,
+  gcdMany,
   lcm,
+  lcmMany,
   getDivisors,
   smallestFactor,
   buildIntegerDistractors,
@@ -16,10 +18,11 @@ const DIVISOR_POOLS = {
   3: [48, 54, 56, 60, 64, 72, 75, 80, 84, 90, 96],
 };
 
+// Matches Edelvives Unit 2 p. 28: criteria for 2, 3, 4, 5, 9, 10, 11 plus composite criteria 6 and 12
 const DIVISIBILITY_RULE_POOLS = {
   1: [2, 3, 5, 10],
-  2: [2, 3, 4, 5, 9, 10],
-  3: [2, 3, 4, 5, 9, 10, 11],
+  2: [2, 3, 4, 5, 6, 9, 10],
+  3: [2, 3, 4, 5, 6, 9, 10, 11, 12],
 };
 
 const PRIMES_POOLS = {
@@ -46,11 +49,37 @@ const LCM_POOLS = {
   3: { pool: [6, 8, 9, 10, 12, 14, 15, 16, 18, 20, 24], maxLcm: 180 },
 };
 
+const LCM_TRIPLES_L3 = [
+  [4, 6, 8],
+  [4, 6, 10],
+  [6, 8, 12],
+  [6, 10, 12],
+  [5, 6, 8],
+  [6, 9, 12],
+  [8, 12, 16],
+  [10, 12, 15],
+  [4, 9, 12],
+  [6, 8, 9],
+];
+
 const GCD_POOLS = {
   1: [8, 10, 12, 16, 18, 20, 24, 30],
   2: [12, 16, 18, 20, 24, 28, 30, 32, 36, 40, 42, 45, 48, 54, 60],
   3: [24, 28, 32, 36, 40, 42, 45, 48, 54, 56, 60, 64, 72, 80, 84, 90, 96],
 };
+
+const GCD_TRIPLES_L3 = [
+  [12, 18, 24],
+  [16, 24, 40],
+  [18, 27, 45],
+  [20, 30, 50],
+  [24, 36, 60],
+  [30, 45, 54],
+  [24, 40, 56],
+  [18, 30, 42],
+  [28, 42, 56],
+  [36, 48, 60],
+];
 
 function clampLevel(level) {
   return level === 1 || level === 3 ? level : 2;
@@ -68,10 +97,13 @@ function explainDivisibility(x, d) {
   if (d === 4) {
     const lastTwo = x % 100;
     const lastTwoStr = String(lastTwo).padStart(2, '0');
-    return `Las dos últimas cifras de ${x} forman ${lastTwoStr}, y ${lastTwo} ÷ 4 = ${lastTwo / 4} (exacta).`;
+    return `Las dos últimas cifras de ${x} forman ${lastTwoStr}, y ${lastTwo} : 4 = ${lastTwo / 4} (exacta).`;
   }
   if (d === 5) {
     return `${x} termina en ${x % 10}, por eso es divisible por 5.`;
+  }
+  if (d === 6) {
+    return `${x} es divisible por 6 porque lo es por 2 (termina en cifra par) y por 3 a la vez.`;
   }
   if (d === 10) {
     return `${x} termina en 0, por eso es divisible por 10.`;
@@ -85,9 +117,12 @@ function explainDivisibility(x, d) {
         ? `En ${x}, (${a} + ${c}) − ${b} = 0, por eso es divisible por 11.`
         : `En ${x}, (${a} + ${c}) − ${b} = ${diff}, que es múltiplo de 11.`;
     }
-    return `${x} ÷ 11 = ${x / 11} (división exacta).`;
+    return `${x} : 11 = ${x / 11} (división exacta).`;
   }
-  return `${x} ÷ ${d} = ${x / d} (división exacta).`;
+  if (d === 12) {
+    return `${x} es divisible por 12 porque lo es por 3 y por 4 a la vez.`;
+  }
+  return `${x} : ${d} = ${x / d} (división exacta).`;
 }
 
 export function generateMultiples(level = 2) {
@@ -148,7 +183,7 @@ export function generateDivisors(level = 2) {
   return makeChoiceQuestion(
     `¿Cuál de estos números es divisor de ${x}?`,
     answer,
-    `${answer} es divisor de ${x} porque ${x} ÷ ${answer} = ${x / answer} (división exacta).`,
+    `${answer} es divisor de ${x} porque ${x} : ${answer} = ${x / answer} (división exacta).`,
     distractors
   );
 }
@@ -264,6 +299,34 @@ export function generatePrimes(level = 2) {
 
 export function generateLcm(level = 2) {
   const tier = clampLevel(level);
+
+  // Level 3 includes 3-number m.c.m. directly from Edelvives pp. 32 & 34
+  if (tier === 3 && Math.random() < 0.45) {
+    const [a, b, c] = pickOne(LCM_TRIPLES_L3);
+    const answer = lcmMany([a, b, c]);
+    const distractors = buildIntegerDistractors(answer, {
+      min: 6,
+      max: answer * 2 + 24,
+      spread: Math.max(12, Math.floor(answer * 0.4)),
+      candidates: [
+        answer * 2,
+        Math.floor(answer / 2),
+        lcm(a, b),
+        lcm(b, c),
+        a + b + c,
+        answer + a,
+        answer - a,
+        answer + c,
+      ],
+    });
+    return makeChoiceQuestion(
+      `Calcula el m.c.m. de ${a}, ${b} y ${c}.`,
+      answer,
+      `m.c.m.(${a}, ${b}, ${c}) = ${answer}, porque es el menor múltiplo común de ${a}, ${b} y ${c}.`,
+      distractors
+    );
+  }
+
   const { pool, maxLcm } = LCM_POOLS[tier];
   let a = 6;
   let b = 8;
@@ -310,6 +373,34 @@ export function generateLcm(level = 2) {
 
 export function generateGcd(level = 2) {
   const tier = clampLevel(level);
+
+  // Level 3 includes 3-number m.c.d. directly from Edelvives pp. 33 & 34
+  if (tier === 3 && Math.random() < 0.45) {
+    const [a, b, c] = pickOne(GCD_TRIPLES_L3);
+    const answer = gcdMany([a, b, c]);
+    const distractors = buildIntegerDistractors(answer, {
+      min: 1,
+      max: Math.min(a, b, c),
+      spread: Math.max(6, answer),
+      candidates: [
+        ...getDivisors(answer).filter((d) => d !== answer),
+        answer * 2,
+        gcd(a, b),
+        gcd(b, c),
+        answer + 1,
+        answer - 1,
+        answer + 2,
+        answer + 3,
+      ],
+    });
+    return makeChoiceQuestion(
+      `Calcula el m.c.d. de ${a}, ${b} y ${c}.`,
+      answer,
+      `m.c.d.(${a}, ${b}, ${c}) = ${answer}, porque ${answer} es el mayor divisor común de ${a}, ${b} y ${c}.`,
+      distractors
+    );
+  }
+
   const pool = GCD_POOLS[tier];
   let a = 24;
   let b = 36;
@@ -347,7 +438,7 @@ export function generateGcd(level = 2) {
   return makeChoiceQuestion(
     `Calcula el m.c.d. de ${a} y ${b}.`,
     answer,
-    `m.c.d.(${a}, ${b}) = ${answer}, porque ${a} ÷ ${answer} = ${a / answer} y ${b} ÷ ${answer} = ${b / answer}, y no hay un divisor común mayor.`,
+    `m.c.d.(${a}, ${b}) = ${answer}, porque ${a} : ${answer} = ${a / answer} y ${b} : ${answer} = ${b / answer}, y no hay un divisor común mayor.`,
     distractors
   );
 }

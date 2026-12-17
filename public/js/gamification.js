@@ -169,8 +169,12 @@ export function getSubjectMastery(subject, byTopic = {}) {
 export function getAllBadges(data, now = new Date()) {
   const effectiveStreak = getEffectiveStreak(data, now);
   const topStreak = Math.max(effectiveStreak, data.bestStreak || 0);
+  const u1 = getSubjectById('u1');
   const u2 = getSubjectById('u2');
+  const u3 = getSubjectById('u3');
+  const u1Mastery = u1 ? getSubjectMastery(u1, data.byTopic) : { total: 0, pct: 0 };
   const u2Mastery = u2 ? getSubjectMastery(u2, data.byTopic) : { total: 0, pct: 0 };
+  const u3Mastery = u3 ? getSubjectMastery(u3, data.byTopic) : { total: 0, pct: 0 };
 
   return [
     {
@@ -230,6 +234,16 @@ export function getAllBadges(data, now = new Date()) {
       hint: 'Logra 10/10 en un reto',
     },
     {
+      id: 'u1-master',
+      icon: '🔢',
+      label: 'Maestro Unidad 1',
+      unlocked: u1Mastery.total >= 12 && u1Mastery.pct >= 80,
+      hint:
+        u1Mastery.total < 12
+          ? `${u1Mastery.total}/12 preguntas en U1`
+          : `${u1Mastery.pct}% (meta 80%)`,
+    },
+    {
       id: 'u2-master',
       icon: '🧩',
       label: 'Maestro Unidad 2',
@@ -238,6 +252,16 @@ export function getAllBadges(data, now = new Date()) {
         u2Mastery.total < 12
           ? `${u2Mastery.total}/12 preguntas en U2`
           : `${u2Mastery.pct}% (meta 80%)`,
+    },
+    {
+      id: 'u3-master',
+      icon: '🍕',
+      label: 'Maestro Unidad 3',
+      unlocked: u3Mastery.total >= 12 && u3Mastery.pct >= 80,
+      hint:
+        u3Mastery.total < 12
+          ? `${u3Mastery.total}/12 preguntas en U3`
+          : `${u3Mastery.pct}% (meta 80%)`,
     },
   ];
 }

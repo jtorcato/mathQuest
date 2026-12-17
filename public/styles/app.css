@@ -478,11 +478,12 @@ header {
 }
 
 .question {
-  font-size: clamp(24px, 5.8vw, 34px);
+  font-size: clamp(20px, 5.2vw, 31px);
   font-weight: 900;
   text-align: center;
-  line-height: 1.25;
-  margin: 24px 0;
+  line-height: 1.28;
+  margin: 22px 0;
+  overflow-wrap: break-word;
 }
 
 .answers {
@@ -496,10 +497,11 @@ header {
   border: 2px solid #344565;
   color: var(--ink);
   border-radius: 15px;
-  padding: 16px 10px;
-  font-size: 18px;
+  padding: 15px 10px;
+  font-size: clamp(15px, 4.2vw, 18px);
   font-weight: 850;
   min-height: 58px;
+  overflow-wrap: break-word;
   transition: transform 0.1s ease, border-color 0.15s ease, background-color 0.15s ease;
 }
 

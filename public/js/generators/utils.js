@@ -33,9 +33,17 @@ export function gcd(a, b) {
   return x;
 }
 
+export function gcdMany(nums) {
+  return nums.reduce((acc, n) => gcd(acc, n));
+}
+
 export function lcm(a, b) {
   if (a === 0 || b === 0) return 0;
   return Math.abs(a * b) / gcd(a, b);
+}
+
+export function lcmMany(nums) {
+  return nums.reduce((acc, n) => lcm(acc, n));
 }
 
 export function getDivisors(n) {
@@ -61,6 +69,56 @@ export function smallestFactor(n) {
     if (n % i === 0) return i;
   }
   return n;
+}
+
+/** Formats an integer using Edelvives Spanish space-grouped thousands (e.g., 2 941 876). */
+export function formatIntEs(n) {
+  const sign = n < 0 ? '−' : '';
+  const str = String(Math.abs(Math.trunc(n)));
+  if (str.length <= 4) return sign + str;
+  return sign + str.replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+}
+
+/**
+ * Formats an exact scaled integer `units / 10^scale` with Spanish decimal comma.
+ * Example: formatScaledDecimal(1798, 2) => "17,98"; formatScaledDecimal(75, 3) => "0,075".
+ */
+export function formatScaledDecimal(units, scale, { trimTrailingZeros = true } = {}) {
+  const negative = units < 0;
+  let abs = Math.abs(Math.round(units));
+  let s = scale;
+
+  if (trimTrailingZeros) {
+    while (s > 0 && abs % 10 === 0) {
+      abs = Math.trunc(abs / 10);
+      s -= 1;
+    }
+  }
+
+  if (s === 0) {
+    return (negative ? '−' : '') + formatIntEs(abs);
+  }
+
+  const digits = String(abs).padStart(s + 1, '0');
+  const intPart = Number(digits.slice(0, digits.length - s));
+  const fracPart = digits.slice(digits.length - s);
+  return `${negative ? '−' : ''}${formatIntEs(intPart)},${fracPart}`;
+}
+
+/** Reduces a fraction num/den to lowest terms with positive denominator. */
+export function simplifyFraction(num, den) {
+  if (den === 0) throw new RangeError('Denominator cannot be zero');
+  const sign = den < 0 ? -1 : 1;
+  const n = num * sign;
+  const d = Math.abs(den);
+  const g = gcd(n, d);
+  return { n: n / g, d: d / g };
+}
+
+/** Formats a fraction as "n/d" (or integer "n" when d === 1). */
+export function formatFraction(num, den, { simplify = false } = {}) {
+  const { n, d } = simplify ? simplifyFraction(num, den) : { n: num, d: den };
+  return d === 1 ? String(n) : `${n}/${d}`;
 }
 
 export function buildIntegerDistractors(
@@ -108,7 +166,6 @@ export function buildIntegerDistractors(
     }
   }
 
-  // Deterministic fallback scan around answer so generation always terminates
   for (let delta = 1; delta <= 500 && chosen.size < count; delta++) {
     tryAdd(answer + delta);
     if (chosen.size < count) tryAdd(answer - delta);

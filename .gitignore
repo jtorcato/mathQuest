@@ -2,6 +2,7 @@
 .firebase/
 firebase-debug.log*
 node_modules/
+reference/
 .env
 .env.*
 !.env.example

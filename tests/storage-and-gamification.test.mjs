@@ -234,7 +234,11 @@ test('subject mastery, level progress, accuracy, and full badge catalog compute 
     streak: 7,
     bestStreak: 7,
     perfectQuizzes: 2,
-    byTopic: { multiples: { a: 12, c: 10 } },
+    byTopic: {
+      powers: { a: 12, c: 11 },
+      multiples: { a: 12, c: 10 },
+      fractionsAddSub: { a: 12, c: 10 },
+    },
     days: [
       '2026-12-10',
       '2026-12-11',
@@ -246,6 +250,6 @@ test('subject mastery, level progress, accuracy, and full badge catalog compute 
     ],
   });
   const allBadges = getAllBadges(fullData, now);
-  assert.equal(allBadges.length, 9);
-  assert.equal(getUnlockedBadges(fullData, now).length, 9);
+  assert.equal(allBadges.length, 11);
+  assert.equal(getUnlockedBadges(fullData, now).length, 11);
 });
