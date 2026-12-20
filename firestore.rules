@@ -1,0 +1,42 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function hasVerifiedEmail() {
+      return isSignedIn() && request.auth.token.email is string;
+    }
+
+    function isParentEmailMatch(data) {
+      return hasVerifiedEmail() && data.parentEmail == request.auth.token.email;
+    }
+
+    function isLinkedParent(studentUid) {
+      return hasVerifiedEmail()
+        && exists(/databases/$(database)/documents/users/$(studentUid))
+        && isParentEmailMatch(get(/databases/$(database)/documents/users/$(studentUid)).data);
+    }
+
+    match /users/{uid} {
+      allow read: if isOwner(uid) || isParentEmailMatch(resource.data);
+      allow create, update, delete: if isOwner(uid);
+
+      match /sessions/{sessionId} {
+        allow read: if isOwner(uid) || isLinkedParent(uid);
+        allow create, update, delete: if isOwner(uid);
+      }
+
+      match /mistakes/{mistakeId} {
+        allow read: if isOwner(uid) || isLinkedParent(uid);
+        allow create, update, delete: if isOwner(uid);
+      }
+    }
+  }
+}

@@ -9,6 +9,14 @@ import {
   getSubjectMastery,
   getAllBadges,
 } from './gamification.js';
+import {
+  computeTopicDifficulties,
+  getUnresolvedMistakes,
+  formatDurationEs,
+  formatDateTimeEs,
+  formatModeNameEs,
+} from './analytics.js';
+import { renderQuestionVisual } from './visuals.js';
 
 export function createUI() {
   const els = {
@@ -23,7 +31,11 @@ export function createUI() {
     updateDismissBtn: document.getElementById('updateDismissBtn'),
     bottomNav: document.getElementById('bottomNav'),
     navButtons: [...document.querySelectorAll('#bottomNav button[data-screen]')],
+    accountPill: document.getElementById('accountPill'),
     headerXP: document.getElementById('headerXP'),
+    parentHomeBanner: document.getElementById('parentHomeBanner'),
+    parentHomeDesc: document.getElementById('parentHomeDesc'),
+    parentHomeActions: document.getElementById('parentHomeActions'),
     heroTitle: document.getElementById('heroTitle'),
     level: document.getElementById('level'),
     streak: document.getElementById('streak'),
@@ -32,6 +44,8 @@ export function createUI() {
     levelBar: document.getElementById('levelBar'),
     homeDifficultyChip: document.getElementById('homeDifficultyChip'),
     dailyStatus: document.getElementById('dailyStatus'),
+    reviewCard: document.getElementById('reviewCard'),
+    reviewCardDesc: document.getElementById('reviewCardDesc'),
     modules: document.getElementById('modules'),
     gameTitle: document.getElementById('gameTitle'),
     gameSub: document.getElementById('gameSub'),
@@ -41,8 +55,12 @@ export function createUI() {
     qdiff: document.getElementById('qdiff'),
     runXP: document.getElementById('runXP'),
     qbar: document.getElementById('qbar'),
+    questionVisual: document.getElementById('questionVisual'),
     question: document.getElementById('question'),
     answers: document.getElementById('answers'),
+    inputAnswerBox: document.getElementById('inputAnswerBox'),
+    answerInput: document.getElementById('answerInput'),
+    submitInputBtn: document.getElementById('submitInputBtn'),
     feedback: document.getElementById('feedback'),
     nextBtn: document.getElementById('nextBtn'),
     resultEmoji: document.getElementById('resultEmoji'),
@@ -53,6 +71,13 @@ export function createUI() {
     resultXP: document.getElementById('resultXP'),
     resultPct: document.getElementById('resultPct'),
     resultBadges: document.getElementById('resultBadges'),
+    progressTitle: document.getElementById('progressTitle'),
+    inspectBanner: document.getElementById('inspectBanner'),
+    inspectBannerText: document.getElementById('inspectBannerText'),
+    exitInspectBtn: document.getElementById('exitInspectBtn'),
+    progressReviewBtn: document.getElementById('progressReviewBtn'),
+    difficulties: document.getElementById('difficulties'),
+    sessionHistory: document.getElementById('sessionHistory'),
     pXP: document.getElementById('pXP'),
     pAnswered: document.getElementById('pAnswered'),
     pCorrect: document.getElementById('pCorrect'),
@@ -66,6 +91,22 @@ export function createUI() {
     playerName: document.getElementById('playerName'),
     difficultyButtons: [...document.querySelectorAll('#difficultyGroup button[data-difficulty]')],
     difficultyDesc: document.getElementById('difficultyDesc'),
+    syncBadge: document.getElementById('syncBadge'),
+    authUnconfiguredNote: document.getElementById('authUnconfiguredNote'),
+    authLoggedOutBox: document.getElementById('authLoggedOutBox'),
+    authLoggedInBox: document.getElementById('authLoggedInBox'),
+    authEmail: document.getElementById('authEmail'),
+    authPassword: document.getElementById('authPassword'),
+    signInBtn: document.getElementById('signInBtn'),
+    signUpBtn: document.getElementById('signUpBtn'),
+    signOutBtn: document.getElementById('signOutBtn'),
+    authUserEmail: document.getElementById('authUserEmail'),
+    parentEmailInput: document.getElementById('parentEmailInput'),
+    saveParentBtn: document.getElementById('saveParentBtn'),
+    removeParentBtn: document.getElementById('removeParentBtn'),
+    parentLinkStatus: document.getElementById('parentLinkStatus'),
+    linkedStudentsPanel: document.getElementById('linkedStudentsPanel'),
+    linkedStudentsList: document.getElementById('linkedStudentsList'),
     toast: document.getElementById('toast'),
     modalBackdrop: document.getElementById('modalBackdrop'),
     modalTitle: document.getElementById('modalTitle'),
@@ -148,6 +189,27 @@ export function createUI() {
     return n === 1 ? '1 día' : `${n} días`;
   }
 
+  function renderAccountPill({ configured, user, name = '' }) {
+    if (!configured) {
+      els.accountPill.textContent = '📱 Local';
+      els.accountPill.classList.remove('signed-in');
+      els.accountPill.title = 'Modo local';
+      return;
+    }
+
+    if (!user) {
+      els.accountPill.textContent = '👤 Entrar';
+      els.accountPill.classList.remove('signed-in');
+      els.accountPill.title = 'Iniciar sesión o crear cuenta';
+      return;
+    }
+
+    const shortLabel = name || (user.email ? user.email.split('@')[0] : 'Cuenta');
+    els.accountPill.textContent = `☁️ ${shortLabel}`;
+    els.accountPill.classList.add('signed-in');
+    els.accountPill.title = `Conectado como ${user.email || shortLabel}`;
+  }
+
   function renderStats(data) {
     const streak = getEffectiveStreak(data);
     const acc = getAccuracy(data.correct, data.answered);
@@ -171,6 +233,24 @@ export function createUI() {
       els.heroTitle.textContent = `¡Hola, ${data.name}! Cada reto te hace más fuerte.`;
     } else {
       els.heroTitle.textContent = '¡Cada reto te hace más fuerte!';
+    }
+
+    const unresolved = getUnresolvedMistakes(data.mistakes);
+    const difficulties = computeTopicDifficulties(data.byTopic, data.recentSessions, data.mistakes);
+    const weakCount = difficulties.filter((d) => d.level === 'needs-work').length;
+
+    if (unresolved.length > 0 || weakCount > 0) {
+      els.reviewCard.hidden = false;
+      if (unresolved.length > 0) {
+        els.reviewCardDesc.textContent =
+          unresolved.length === 1
+            ? 'Tienes 1 fallo reciente listo para repasar y dominar.'
+            : `Tienes ${unresolved.length} fallos recientes listos para repasar y dominar.`;
+      } else {
+        els.reviewCardDesc.textContent = `Refuerza ${weakCount === 1 ? 'el tema' : `los ${weakCount} temas`} donde más puedes mejorar.`;
+      }
+    } else {
+      els.reviewCard.hidden = true;
     }
   }
 
@@ -223,7 +303,178 @@ export function createUI() {
     }
   }
 
-  function renderProgress(data) {
+  function renderDifficulties(data, { readOnly = false } = {}) {
+    const list = computeTopicDifficulties(data.byTopic, data.recentSessions, data.mistakes);
+    const unresolved = getUnresolvedMistakes(data.mistakes);
+    els.difficulties.textContent = '';
+
+    if (list.length === 0) {
+      els.progressReviewBtn.hidden = true;
+      const empty = document.createElement('p');
+      empty.className = 'empty-note';
+      empty.textContent = 'Completa tu primer reto para ver aquí tus puntos fuertes y dificultades.';
+      els.difficulties.appendChild(empty);
+      return;
+    }
+
+    const hasTargets = unresolved.length > 0 || list.some((d) => d.level !== 'mastered');
+    els.progressReviewBtn.hidden = readOnly || !hasTargets;
+
+    for (const item of list.slice(0, 6)) {
+      const row = document.createElement('div');
+      row.className = 'diff-row';
+
+      const head = document.createElement('div');
+      head.className = 'diff-row-head';
+
+      const title = document.createElement('b');
+      title.textContent = item.topicName;
+
+      const badge = document.createElement('span');
+      badge.className = `status-badge ${item.level}`;
+      badge.textContent = item.statusLabel;
+
+      head.append(title, badge);
+
+      const parts = [`Precisión: ${item.accuracyPct}% (${item.correct}/${item.answered})`];
+      if (item.unresolvedMistakes > 0) {
+        parts.push(
+          item.unresolvedMistakes === 1
+            ? '1 fallo sin repasar'
+            : `${item.unresolvedMistakes} fallos sin repasar`
+        );
+      }
+      if (item.avgTimeSec !== null) {
+        parts.push(`${String(item.avgTimeSec).replace('.', ',')} s/preg.`);
+      }
+
+      const meta = document.createElement('div');
+      meta.className = 'diff-row-meta';
+      meta.textContent = parts.join(' · ');
+
+      row.append(head, meta);
+      els.difficulties.appendChild(row);
+    }
+  }
+
+  function renderSessionHistory(sessions = []) {
+    els.sessionHistory.textContent = '';
+    if (!Array.isArray(sessions) || sessions.length === 0) {
+      const empty = document.createElement('p');
+      empty.className = 'empty-note';
+      empty.textContent =
+        'Todavía no hay retos registrados en el historial. Al terminar un reto, aquí aparecerán todas las preguntas y respuestas.';
+      els.sessionHistory.appendChild(empty);
+      return;
+    }
+
+    const list = document.createElement('div');
+    list.className = 'history-list';
+
+    for (const session of sessions.slice(0, 20)) {
+      const details = document.createElement('details');
+      details.className = 'history-item';
+
+      const summary = document.createElement('summary');
+      const left = document.createElement('div');
+
+      const title = document.createElement('div');
+      title.className = 'history-title';
+      title.textContent = formatModeNameEs(session.modeId);
+
+      const total = session.totalQuestions || (session.items ? session.items.length : 10);
+      const correct = session.correctCount || 0;
+      const pct = total > 0 ? Math.round((correct / total) * 100) : 0;
+      const totalXp = (session.xpEarned || 0) + (session.bonusXP || 0);
+
+      const sub = document.createElement('div');
+      sub.className = 'history-sub';
+      sub.textContent = `${formatDateTimeEs(session.finishedAt)} · ${formatDurationEs(session.durationSec)} · +${totalXp} XP`;
+
+      left.append(title, sub);
+
+      const score = document.createElement('span');
+      score.className = `history-score ${pct >= 80 ? 'good' : pct >= 50 ? 'mid' : 'low'}`;
+      score.textContent = `${correct}/${total} (${pct}%)`;
+
+      summary.append(left, score);
+      details.appendChild(summary);
+
+      if (Array.isArray(session.items) && session.items.length > 0) {
+        const qaList = document.createElement('div');
+        qaList.className = 'qa-list';
+
+        for (const item of session.items) {
+          const card = document.createElement('div');
+          card.className = `qa-item${item.isCorrect ? '' : ' wrong'}`;
+
+          const prompt = document.createElement('div');
+          prompt.className = 'qa-prompt';
+          prompt.textContent = `${item.isCorrect ? '✅' : '❌'} ${item.prompt}`;
+
+          const tierMeta = DIFFICULTY_META[item.difficulty] || DIFFICULTY_META[2];
+          const sec =
+            typeof item.responseTimeMs === 'number'
+              ? `${String(Math.round((item.responseTimeMs / 1000) * 10) / 10).replace('.', ',')} s`
+              : '';
+          const meta = document.createElement('div');
+          meta.className = 'qa-meta';
+          meta.textContent = [
+            TOPIC_NAMES[item.topic] || item.topic,
+            `${tierMeta.emoji} ${tierMeta.label}`,
+            sec,
+          ]
+            .filter(Boolean)
+            .join(' · ');
+
+          const ansLine = document.createElement('div');
+          if (item.isCorrect) {
+            const okSpan = document.createElement('span');
+            okSpan.className = 'qa-ans-right';
+            okSpan.textContent = `Respuesta: ${item.selectedAnswer}`;
+            ansLine.appendChild(okSpan);
+          } else {
+            const wrongSpan = document.createElement('span');
+            wrongSpan.className = 'qa-ans-wrong';
+            wrongSpan.textContent = `Respondió: ${item.selectedAnswer}`;
+            const sep = document.createTextNode(' · ');
+            const rightSpan = document.createElement('span');
+            rightSpan.className = 'qa-ans-right';
+            rightSpan.textContent = `Correcta: ${item.correctAnswer}`;
+            ansLine.append(wrongSpan, sep, rightSpan);
+          }
+
+          card.append(prompt, meta, ansLine);
+
+          if (!item.isCorrect && item.explain) {
+            const exp = document.createElement('div');
+            exp.className = 'qa-explain';
+            exp.textContent = `💡 ${item.explain}`;
+            card.appendChild(exp);
+          }
+
+          qaList.appendChild(card);
+        }
+
+        details.appendChild(qaList);
+      }
+
+      list.appendChild(details);
+    }
+
+    els.sessionHistory.appendChild(list);
+  }
+
+  function renderProgress(data, { readOnly = false, studentLabel = '' } = {}) {
+    if (readOnly && studentLabel) {
+      els.progressTitle.textContent = `👀 Progreso de ${studentLabel}`;
+      els.inspectBannerText.textContent = `👀 Viendo a ${studentLabel} (solo lectura)`;
+      els.inspectBanner.hidden = false;
+    } else {
+      els.progressTitle.textContent = '🏆 Tu progreso';
+      els.inspectBanner.hidden = true;
+    }
+
     const streak = getEffectiveStreak(data);
     const bestStreak = Math.max(streak, data.bestStreak || 0);
     const acc = getAccuracy(data.correct, data.answered);
@@ -235,6 +486,9 @@ export function createUI() {
     els.pStreak.textContent = formatDays(streak);
     els.pBestStreak.textContent = formatDays(bestStreak);
     els.pPerfect.textContent = String(data.perfectQuizzes || 0);
+
+    renderDifficulties(data, { readOnly });
+    renderSessionHistory(data.recentSessions || []);
 
     const allBadges = getAllBadges(data);
     const unlockedCount = allBadges.filter((b) => b.unlocked).length;
@@ -330,46 +584,125 @@ export function createUI() {
   function renderQuestion(session, onAnswer) {
     const q = session.questions[session.index];
     const total = session.questions.length;
+    const format = q.format || 'choice';
     const tierMeta = DIFFICULTY_META[q.difficulty] || DIFFICULTY_META[2];
     const topicLabel = TOPIC_NAMES[q.topic] || '';
 
+    let modeTag = '';
+    if (q.source === 'mistake-review') {
+      modeTag = '🔁 Fallo anterior · ';
+    } else if (format === 'boolean') {
+      modeTag = '✅/❌ V o F · ';
+    } else if (format === 'input') {
+      modeTag = '⌨️ Escribe · ';
+    } else if (q.visual) {
+      modeTag = '🎨 Visual · ';
+    } else if (q.source === 'ai-bank') {
+      modeTag = '💡 Problema · ';
+    }
+
     els.qcount.textContent = `Pregunta ${session.index + 1}/${total}`;
     els.qdiff.textContent = topicLabel
-      ? `${tierMeta.emoji} ${tierMeta.label} · ${topicLabel}`
-      : `${tierMeta.emoji} ${tierMeta.label}`;
+      ? `${modeTag}${tierMeta.emoji} ${tierMeta.label} · ${topicLabel}`
+      : `${modeTag}${tierMeta.emoji} ${tierMeta.label}`;
     els.qbar.style.width = `${(session.index / total) * 100}%`;
     els.runXP.textContent = String(session.xp);
     els.question.textContent = q.q;
-    els.feedback.textContent = 'Elige una respuesta.';
     els.nextBtn.hidden = true;
     els.nextBtn.textContent =
       session.index === total - 1 ? 'Ver resultado →' : 'Siguiente →';
 
+    // Render optional inline SVG visual
+    els.questionVisual.textContent = '';
+    const svg = renderQuestionVisual(q.visual);
+    if (svg) {
+      els.questionVisual.appendChild(svg);
+      els.questionVisual.hidden = false;
+    } else {
+      els.questionVisual.hidden = true;
+    }
+
+    if (format === 'input') {
+      els.answers.hidden = true;
+      els.answers.textContent = '';
+      els.inputAnswerBox.hidden = false;
+      els.answerInput.value = '';
+      els.answerInput.disabled = false;
+      els.answerInput.classList.remove('correct', 'wrong');
+      els.submitInputBtn.disabled = false;
+      els.feedback.textContent = 'Escribe el resultado y pulsa Comprobar.';
+
+      const submit = () => {
+        const val = els.answerInput.value.trim();
+        if (!val) {
+          els.feedback.textContent = 'Escribe una respuesta primero.';
+          els.answerInput.focus();
+          return;
+        }
+        onAnswer(null, val);
+      };
+
+      els.submitInputBtn.onclick = submit;
+      els.answerInput.onkeydown = (event) => {
+        if (event.key === 'Enter') {
+          event.preventDefault();
+          submit();
+        }
+      };
+      return;
+    }
+
+    els.inputAnswerBox.hidden = true;
+    els.answers.hidden = false;
+    els.answers.classList.toggle('boolean', format === 'boolean');
+    els.feedback.textContent =
+      format === 'boolean' ? '¿Es verdadero o falso?' : 'Elige una respuesta.';
     els.answers.textContent = '';
+
     for (const option of q.opts) {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'answer';
-      btn.textContent = option;
+      btn.dataset.value = option;
+      btn.textContent =
+        format === 'boolean'
+          ? option === 'Verdadero'
+            ? '✅ Verdadero'
+            : '❌ Falso'
+          : option;
       btn.addEventListener('click', () => onAnswer(btn, option));
       els.answers.appendChild(btn);
     }
   }
 
   function renderAnswerOutcome(session, clickedBtn, outcome) {
+    const q = session.questions[session.index];
+    const format = q?.format || 'choice';
     const total = session.questions.length;
     els.qbar.style.width = `${((session.index + 1) / total) * 100}%`;
     els.runXP.textContent = String(session.xp);
 
+    if (format === 'input') {
+      els.answerInput.disabled = true;
+      els.submitInputBtn.disabled = true;
+      els.answerInput.classList.add(outcome.isCorrect ? 'correct' : 'wrong');
+      const prefix = outcome.isCorrect
+        ? `✨ ¡Muy bien! +${outcome.xpEarned} XP. `
+        : `💡 La respuesta correcta es ${outcome.correctAnswer}. `;
+      els.feedback.textContent = prefix + outcome.explain;
+      els.nextBtn.hidden = false;
+      return;
+    }
+
     const buttons = els.answers.querySelectorAll('.answer');
     for (const btn of buttons) {
       btn.disabled = true;
-      if (btn.textContent === outcome.correctAnswer) {
+      if (btn.dataset.value === outcome.correctAnswer) {
         btn.classList.add('correct');
       }
     }
 
-    if (!outcome.isCorrect) {
+    if (!outcome.isCorrect && clickedBtn) {
       clickedBtn.classList.add('wrong');
     }
 
@@ -425,6 +758,122 @@ export function createUI() {
     return els.playerName.value.trim().slice(0, 20);
   }
 
+  function renderAuthState({ configured, user, syncing = false, parentEmail = null, name = '' }) {
+    renderAccountPill({ configured, user, name });
+
+    if (!configured) {
+      els.syncBadge.textContent = '📱 Modo local';
+      els.syncBadge.classList.remove('synced');
+      els.authUnconfiguredNote.hidden = false;
+      els.authLoggedOutBox.hidden = true;
+      els.authLoggedInBox.hidden = true;
+      return;
+    }
+
+    els.authUnconfiguredNote.hidden = true;
+
+    if (!user) {
+      els.syncBadge.textContent = '📱 Sin conectar';
+      els.syncBadge.classList.remove('synced');
+      els.authLoggedOutBox.hidden = false;
+      els.authLoggedInBox.hidden = true;
+      els.linkedStudentsPanel.hidden = true;
+      els.parentHomeBanner.hidden = true;
+      return;
+    }
+
+    els.syncBadge.textContent = syncing ? '⏳ Sincronizando…' : '☁️ Sincronizado';
+    els.syncBadge.classList.toggle('synced', !syncing);
+    els.authLoggedOutBox.hidden = true;
+    els.authLoggedInBox.hidden = false;
+    els.authUserEmail.textContent = user.email || '—';
+
+    els.parentEmailInput.value = parentEmail || '';
+    els.removeParentBtn.hidden = !parentEmail;
+    els.parentLinkStatus.textContent = parentEmail
+      ? `✅ Acceso de solo lectura autorizado para ${parentEmail}.`
+      : 'Ningún correo de padre/tutor autorizado todavía.';
+  }
+
+  function setAuthBusy(isBusy) {
+    els.signInBtn.disabled = isBusy;
+    els.signUpBtn.disabled = isBusy;
+    els.signOutBtn.disabled = isBusy;
+  }
+
+  function getAuthCredentials() {
+    return {
+      email: els.authEmail.value.trim(),
+      password: els.authPassword.value,
+    };
+  }
+
+  function clearAuthPassword() {
+    els.authPassword.value = '';
+  }
+
+  function getParentEmailInput() {
+    return els.parentEmailInput.value.trim();
+  }
+
+  function renderLinkedStudents(students, onInspectStudent) {
+    if (!Array.isArray(students) || students.length === 0) {
+      els.linkedStudentsPanel.hidden = true;
+      els.linkedStudentsList.textContent = '';
+      els.parentHomeBanner.hidden = true;
+      els.parentHomeActions.textContent = '';
+      return;
+    }
+
+    els.linkedStudentsPanel.hidden = false;
+    els.linkedStudentsList.textContent = '';
+    els.parentHomeBanner.hidden = false;
+    els.parentHomeActions.textContent = '';
+
+    for (const student of students) {
+      const label = student.name || student.email || 'Estudiante';
+
+      // Home quick button for parents
+      const quickBtn = document.createElement('button');
+      quickBtn.type = 'button';
+      quickBtn.className = 'primary small-btn';
+      quickBtn.textContent = `📊 Ver ${label}`;
+      quickBtn.addEventListener('click', () => onInspectStudent(student));
+      els.parentHomeActions.appendChild(quickBtn);
+
+      // Detailed card in Settings
+      const card = document.createElement('div');
+      card.className = 'student-card';
+
+      const head = document.createElement('div');
+      head.className = 'student-card-head';
+
+      const name = document.createElement('b');
+      name.textContent = label;
+
+      const xp = document.createElement('span');
+      xp.className = 'qchip';
+      xp.textContent = `⭐ ${student.xp} XP · Nivel ${getLevelProgress(student.xp).level}`;
+
+      head.append(name, xp);
+
+      const acc = getAccuracy(student.correct, student.answered);
+      const streak = getEffectiveStreak(student);
+      const meta = document.createElement('div');
+      meta.className = 'student-card-meta';
+      meta.textContent = `Preguntas: ${student.answered} · Precisión: ${acc === null ? '—' : `${acc}%`} · Racha: ${formatDays(streak)}`;
+
+      const inspectBtn = document.createElement('button');
+      inspectBtn.type = 'button';
+      inspectBtn.className = 'primary small-btn';
+      inspectBtn.textContent = '📊 Ver historial y dificultades';
+      inspectBtn.addEventListener('click', () => onInspectStudent(student));
+
+      card.append(head, meta, inspectBtn);
+      els.linkedStudentsList.appendChild(card);
+    }
+  }
+
   return {
     els,
     showScreen,
@@ -439,6 +888,12 @@ export function createUI() {
     renderQuestion,
     renderAnswerOutcome,
     renderQuizResult,
+    renderAuthState,
+    setAuthBusy,
+    getAuthCredentials,
+    clearAuthPassword,
+    getParentEmailInput,
+    renderLinkedStudents,
     setProfileName,
     getProfileName,
   };

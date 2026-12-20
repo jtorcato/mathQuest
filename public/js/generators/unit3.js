@@ -48,9 +48,49 @@ function buildFractionDistractors(ansN, ansD, candidates = []) {
   return chosen.slice(0, 3);
 }
 
-// 1. Conocer las fracciones: propias, impropias, mixtas y equivalentes (p. 44)
+// 1. Conocer las fracciones: propias, impropias, mixtas, equivalentes y representación visual (p. 44)
 export function generateFractionsIntro(level = 2) {
   const tier = clampLevel(level);
+
+  // Visual SVG fraction recognition (bars & pies, proper at L1, improper/mixed at L2–L3)
+  if (Math.random() < 0.25) {
+    const den = pickOne(tier === 1 ? [3, 4, 5, 6, 8] : [3, 4, 5, 6, 8]);
+    const num = tier === 1 ? rnd(1, den - 1) : rnd(den + 1, den * 2 - 1);
+    const visualType = Math.random() < 0.5 ? 'fraction-bar' : 'fraction-pie';
+    const answer = `${num}/${den}`;
+
+    const rawCandidates = [
+      `${Math.max(1, num - 1)}/${den}`,
+      `${num + 1}/${den}`,
+      `${den}/${num}`,
+      `${num}/${den + 1}`,
+      `${num}/${Math.max(2, den - 1)}`,
+      `${Math.max(1, den - num)}/${den}`,
+    ];
+    const distractors = [];
+    const seen = new Set([answer]);
+    for (const c of shuffle(rawCandidates)) {
+      const [cn, cd] = c.split('/').map(Number);
+      if (cn > 0 && cd > 1 && cn * den !== cd * num && !seen.has(c)) {
+        seen.add(c);
+        distractors.push(c);
+      }
+      if (distractors.length === 3) break;
+    }
+
+    if (distractors.length === 3) {
+      return {
+        ...makeChoiceQuestion(
+          '¿Qué fracción representa la parte coloreada?',
+          answer,
+          `Cada unidad está dividida en ${den} partes iguales y hay ${num} partes coloreadas: ${answer}.`,
+          distractors
+        ),
+        visual: { type: visualType, num, den },
+      };
+    }
+  }
+
   const variant = tier === 1 ? rnd(0, 2) : rnd(1, 3);
 
   // Variant 0: Propia / Impropia / Igual a 1

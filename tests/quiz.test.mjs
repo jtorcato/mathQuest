@@ -9,6 +9,8 @@ import {
   getCurrentQuestion,
   submitAnswer,
   advanceSession,
+  buildSessionRecord,
+  extractSessionMistakes,
   getQuizSummary,
 } from '../public/js/quiz.js';
 
@@ -43,6 +45,24 @@ test('quiz session updates player data immediately, locks against double submit,
   assert.equal(data.xp, 80);
 
   const rewards = applyQuizCompletionRewards(data, session, new Date(2026, 11, 16, 12, 0));
+  const record = buildSessionRecord(session, rewards);
+  assert.equal(record.items.length, 10);
+  assert.equal(record.correctCount, 8);
+  assert.equal(record.items.filter((i) => i.isCorrect).length, 8);
+  assert.equal(record.items.filter((i) => !i.isCorrect).length, 2);
+  for (const item of record.items) {
+    assert.equal(item.unitId, 'u2');
+    assert.equal(typeof item.responseTimeMs, 'number');
+    assert.ok(item.prompt.length > 0);
+  }
+
+  const mistakes = extractSessionMistakes(record);
+  assert.equal(mistakes.length, 2);
+  for (const m of mistakes) {
+    assert.equal(m.resolved, false);
+    assert.notEqual(m.lastSelectedAnswer, m.correctAnswer);
+  }
+
   const summary = getQuizSummary(session, rewards);
   assert.equal(summary.total, 10);
   assert.equal(summary.correct, 8);
@@ -63,6 +83,12 @@ test('daily perfect 10/10 session awards daily bonus, level up, and perfect badg
   }
 
   const rewards = applyQuizCompletionRewards(data, session, new Date(2026, 11, 16, 12, 0));
+  const record = buildSessionRecord(session, rewards);
+  assert.equal(record.items.length, 10);
+  assert.equal(record.correctCount, 10);
+  assert.equal(record.bonusXP, DAILY_BONUS_XP);
+  assert.equal(extractSessionMistakes(record).length, 0);
+
   const summary = getQuizSummary(session, rewards);
   assert.equal(summary.emoji, '👑');
   assert.equal(summary.headline, '¡Ronda perfecta!');

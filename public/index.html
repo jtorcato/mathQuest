@@ -28,10 +28,21 @@
         <div class="logo" aria-hidden="true">∑</div>
         <span>MATH QUEST</span>
       </div>
-      <div class="pill">⭐ <span id="headerXP">0</span> XP</div>
+      <div class="header-pills">
+        <button type="button" class="account-pill" id="accountPill" aria-label="Cuenta y sincronización">👤 Entrar</button>
+        <div class="pill">⭐ <span id="headerXP">0</span> XP</div>
+      </div>
     </header>
 
     <section id="home" class="screen active">
+      <div class="family-banner" id="parentHomeBanner" hidden>
+        <div class="grow">
+          <strong>👀 Acceso familiar (solo lectura)</strong>
+          <p id="parentHomeDesc">Consulta el historial y dificultades de los estudiantes vinculados.</p>
+        </div>
+        <div class="btn-row" id="parentHomeActions"></div>
+      </div>
+
       <div class="hero">
         <div class="eyebrow">Tu aventura matemática · Edelvives</div>
         <h1 id="heroTitle">¡Cada reto te hace más fuerte!</h1>
@@ -64,6 +75,15 @@
         <button type="button" class="primary" id="dailyBtn">Jugar</button>
       </div>
 
+      <div class="daily review-card" id="reviewCard" hidden>
+        <div class="daily-icon review-icon" aria-hidden="true">🔁</div>
+        <div class="grow">
+          <h3>Repasar fallos y puntos débiles</h3>
+          <p id="reviewCardDesc">Refuerza los ejercicios que más te han costado.</p>
+        </div>
+        <button type="button" class="secondary" id="reviewBtn">Practicar</button>
+      </div>
+
       <div class="section-title">
         <h2>Las 9 unidades del libro</h2>
         <small>1.er trimestre completo · U1–U3 disponibles</small>
@@ -88,8 +108,21 @@
           <span>⭐ <b id="runXP">0</b> XP</span>
         </div>
         <div class="qprogress"><span id="qbar"></span></div>
+        <div class="visual-wrap" id="questionVisual" hidden></div>
         <div class="question" id="question">7 × 8 = ?</div>
         <div class="answers" id="answers"></div>
+        <div class="input-answer-box" id="inputAnswerBox" hidden>
+          <input
+            id="answerInput"
+            class="answer-input"
+            type="text"
+            inputmode="decimal"
+            autocomplete="off"
+            placeholder="Escribe tu respuesta"
+            aria-label="Escribe tu respuesta"
+          >
+          <button type="button" class="primary" id="submitInputBtn">Comprobar</button>
+        </div>
         <div class="feedback" id="feedback" aria-live="polite">Elige una respuesta.</div>
         <div class="quiz-actions">
           <button type="button" class="primary" id="nextBtn" hidden>Siguiente →</button>
@@ -118,7 +151,12 @@
     <section id="progress" class="screen">
       <div class="topline">
         <button type="button" class="back" data-back-home aria-label="Volver al inicio">‹</button>
-        <h2>🏆 Tu progreso</h2>
+        <h2 id="progressTitle">🏆 Tu progreso</h2>
+      </div>
+
+      <div class="inspect-banner" id="inspectBanner" hidden>
+        <span id="inspectBannerText">👀 Modo lectura familiar</span>
+        <button type="button" class="secondary small-btn" id="exitInspectBtn">Volver a mi cuenta</button>
       </div>
 
       <div class="panel">
@@ -130,6 +168,19 @@
         <div class="rowline"><span>Racha actual</span><b id="pStreak">0 días</b></div>
         <div class="rowline"><span>Mejor racha</span><b id="pBestStreak">0 días</b></div>
         <div class="rowline"><span>Rondas perfectas (10/10)</span><b id="pPerfect">0</b></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h3>🎯 Dificultades principales</h3>
+          <button type="button" class="primary small-btn" id="progressReviewBtn" hidden>🔁 Practicar puntos débiles</button>
+        </div>
+        <div id="difficulties"></div>
+      </div>
+
+      <div class="panel">
+        <h3>📜 Historial de retos</h3>
+        <div id="sessionHistory"></div>
       </div>
 
       <div class="panel">
@@ -147,6 +198,81 @@
       <div class="topline">
         <button type="button" class="back" data-back-home aria-label="Volver al inicio">‹</button>
         <h2>⚙️ Ajustes</h2>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h3>☁️ Cuenta y sincronización</h3>
+          <span class="sync-pill" id="syncBadge">📱 Modo local</span>
+        </div>
+
+        <p class="panel-copy" id="authUnconfiguredNote" hidden>
+          La sincronización en la nube aún no está activada en este despliegue. Tu progreso e historial se guardan localmente en este dispositivo.
+        </p>
+
+        <div id="authLoggedOutBox" hidden>
+          <p class="panel-copy">
+            Inicia sesión para guardar tu progreso y el historial de ejercicios en todos tus dispositivos. Tu progreso local actual se conservará automáticamente.
+          </p>
+          <label class="field-label" for="authEmail">Correo electrónico</label>
+          <input
+            id="authEmail"
+            class="text-input"
+            type="email"
+            placeholder="tomas@ejemplo.com"
+            autocomplete="email"
+          >
+          <label class="field-label" for="authPassword">Contraseña</label>
+          <input
+            id="authPassword"
+            class="text-input"
+            type="password"
+            placeholder="Mínimo 6 caracteres"
+            autocomplete="current-password"
+          >
+          <div class="btn-row">
+            <button type="button" class="primary" id="signInBtn">Iniciar sesión</button>
+            <button type="button" class="secondary" id="signUpBtn">Crear cuenta</button>
+          </div>
+        </div>
+
+        <div id="authLoggedInBox" hidden>
+          <div class="rowline">
+            <span>Cuenta conectada</span>
+            <b id="authUserEmail">—</b>
+          </div>
+          <div class="btn-row" style="margin-top: 12px;">
+            <button type="button" class="secondary" id="signOutBtn">Cerrar sesión</button>
+          </div>
+
+          <div class="subpanel">
+            <h4>👨‍👩‍👧 Acceso de padres (solo lectura)</h4>
+            <p class="panel-copy">
+              Autoriza el correo de un padre o tutor para que pueda ver tu progreso e historial desde su propia cuenta, sin poder modificar tus datos.
+            </p>
+            <label class="field-label" for="parentEmailInput">Correo autorizado</label>
+            <input
+              id="parentEmailInput"
+              class="text-input"
+              type="email"
+              placeholder="padre@ejemplo.com"
+              autocomplete="email"
+            >
+            <div class="btn-row">
+              <button type="button" class="primary" id="saveParentBtn">Autorizar acceso</button>
+              <button type="button" class="secondary" id="removeParentBtn" hidden>Quitar acceso</button>
+            </div>
+            <p class="panel-copy status-note" id="parentLinkStatus"></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel" id="linkedStudentsPanel" hidden>
+        <h3>👀 Progreso familiar (solo lectura)</h3>
+        <p class="panel-copy">
+          Estudiantes que han autorizado acceso de lectura a tu cuenta:
+        </p>
+        <div id="linkedStudentsList"></div>
       </div>
 
       <div class="panel">

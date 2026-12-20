@@ -246,23 +246,38 @@ test('u2: multiples, divisors, divisibility (incl. 6 & 12), primes, lcm (incl. 3
         if (opt !== div.a) assert.notEqual(xd % v, 0);
       }
 
-      // Divisibility
+      // Divisibility (3 styles: which number, which rule, and missing-digit puzzle)
       const dvs = generateQuestion('divisibility', level);
-      assertPositiveIntChoice(dvs);
+      assertBaseChoice(dvs);
       const mA = dvs.q.match(/^¿Cuál de estos números es divisible por (\d+)\?$/);
       const mB = dvs.q.match(/^¿Por cuál de estos números es divisible (\d+)\?$/);
-      assert.ok(mA || mB);
+      const mC = dvs.q.match(/para que (\d+)_ sea divisible por (\d+)\?$/);
+      assert.ok(mA || mB || mC, `Unexpected divisibility prompt: ${dvs.q}`);
       if (mA) {
+        assertPositiveIntChoice(dvs);
         const d = Number(mA[1]);
         assert.equal(Number(dvs.a) % d, 0);
         for (const opt of dvs.opts) {
           if (opt !== dvs.a) assert.notEqual(Number(opt) % d, 0);
         }
-      } else {
+      } else if (mB) {
+        assertPositiveIntChoice(dvs);
         const x = Number(mB[1]);
         assert.equal(x % Number(dvs.a), 0);
         for (const opt of dvs.opts) {
           if (opt !== dvs.a) assert.notEqual(x % Number(opt), 0);
+        }
+      } else {
+        const prefix = Number(mC[1]);
+        const d = Number(mC[2]);
+        for (const opt of dvs.opts) {
+          assert.match(opt, /^[0-9]$/);
+          const candidate = prefix * 10 + Number(opt);
+          if (opt === dvs.a) {
+            assert.equal(candidate % d, 0);
+          } else {
+            assert.notEqual(candidate % d, 0);
+          }
         }
       }
 
@@ -306,7 +321,16 @@ test('u3: fractionsIntro validates proper/improper, mixed numbers, and equivalen
       const q = generateQuestion('fractionsIntro', level);
       assertBaseChoice(q);
 
-      if (q.q.startsWith('La fracción')) {
+      if (q.q === '¿Qué fracción representa la parte coloreada?') {
+        assert.ok(q.visual && (q.visual.type === 'fraction-bar' || q.visual.type === 'fraction-pie'));
+        assert.equal(q.a, `${q.visual.num}/${q.visual.den}`);
+        for (const opt of q.opts) {
+          if (opt !== q.a) {
+            const o = parseFractionOrInt(opt);
+            assert.notEqual(o.n * q.visual.den, o.d * q.visual.num);
+          }
+        }
+      } else if (q.q.startsWith('La fracción')) {
         const [, n, d] = q.q.match(/(\d+)\/(\d+)/).map(Number);
         const expected = n < d ? 'Propia (< 1)' : n > d ? 'Impropia (> 1)' : 'Igual a 1';
         assert.equal(q.a, expected);
@@ -472,8 +496,15 @@ test('generateQuizQuestions avoids duplicate prompts across all active modes and
         assert.equal(signatures.size, 10, `Duplicate question detected in mode "${mode}" level ${level}`);
         for (const q of questions) {
           assert.ok(topics.includes(q.topic));
-          assert.equal(q.difficulty, level);
-          assertBaseChoice(q);
+          if (q.source === 'generator') {
+            assert.equal(q.difficulty, level);
+          }
+          if (q.format === 'boolean') {
+            assert.equal(q.opts.length, 2);
+            assert.ok(q.opts.includes(q.a));
+          } else {
+            assertBaseChoice(q);
+          }
         }
       }
     }

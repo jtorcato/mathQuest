@@ -137,3 +137,8 @@ export function getTopicsForMode(modeId) {
   const subject = getSubjectById(modeId);
   return subject ? [...subject.topics] : [];
 }
+
+export function getUnitIdForTopic(topic) {
+  const subject = SUBJECTS.find((s) => s.topics.includes(topic));
+  return subject ? subject.id : 'unknown';
+}

@@ -20,7 +20,7 @@ jobs:
 
       - name: Comprobar sintaxis de módulos JS y Service Worker
         run: |
-          for file in public/sw.js public/js/*.js public/js/generators/*.js; do
+          for file in public/sw.js public/js/*.js public/js/generators/*.js public/js/banks/*.js; do
             node --check "$file"
           done
 

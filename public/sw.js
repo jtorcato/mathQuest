@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'math-quest-v4';
+const CACHE_VERSION = 'math-quest-v7';
 const CACHE_PREFIX = 'math-quest-';
 
 const PRECACHE_FILES = [
@@ -8,12 +8,17 @@ const PRECACHE_FILES = [
   './icon-192.png',
   './icon-512.png',
   './styles/app.css',
+  './js/analytics.js',
   './js/app.js',
+  './js/cloud.js',
   './js/curriculum.js',
+  './js/firebase-config.js',
   './js/gamification.js',
   './js/quiz.js',
   './js/storage.js',
   './js/ui.js',
+  './js/visuals.js',
+  './js/banks/primer-trimestre.js',
   './js/generators/basics.js',
   './js/generators/index.js',
   './js/generators/unit1.js',

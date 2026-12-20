@@ -76,9 +76,21 @@ test('manifest.json is valid Spanish PWA config and references existing icons', 
   }
 });
 
-test('firebase.json serves public/ with no-cache PWA headers and security headers', () => {
+test('firebase.json serves public/ with no-cache PWA headers, security headers, and firestore rules', () => {
   const config = JSON.parse(fs.readFileSync(path.join(ROOT, 'firebase.json'), 'utf8'));
   assert.equal(config.hosting.public, 'public');
+  assert.equal(config.firestore.rules, 'firestore.rules');
+  assert.equal(config.firestore.indexes, 'firestore.indexes.json');
+  assert.ok(fs.existsSync(path.join(ROOT, 'firestore.rules')));
+  assert.ok(fs.existsSync(path.join(ROOT, 'firestore.indexes.json')));
+
+  const rules = fs.readFileSync(path.join(ROOT, 'firestore.rules'), 'utf8');
+  assert.match(rules, /match \/users\/\{uid\}/);
+  assert.match(rules, /match \/sessions\/\{sessionId\}/);
+  assert.match(rules, /match \/mistakes\/\{mistakeId\}/);
+  assert.match(rules, /parentEmail/);
+  assert.match(rules, /allow create, update, delete: if isOwner\(uid\)/);
+
   assert.ok(Array.isArray(config.hosting.headers));
 
   const headerFor = (source, key) => {

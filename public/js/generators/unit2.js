@@ -193,6 +193,29 @@ export function generateDivisibility(level = 2) {
   const rules = DIVISIBILITY_RULE_POOLS[tier];
   const maxVal = tier === 1 ? 499 : 999;
   const minVal = tier === 3 ? 110 : 100;
+
+  // Missing-digit puzzle directly from Edelvives p. 30 (e.g. "56_ es divisible por 3")
+  if (tier >= 2 && Math.random() < 0.25) {
+    const missingRules = tier === 2 ? [2, 3, 4, 5, 9] : [3, 4, 6, 9];
+    const d = pickOne(missingRules);
+    const prefix = rnd(12, 89); // 2-digit prefix -> 3-digit number prefix * 10 + digit
+    const allDigits = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
+    const validDigits = allDigits.filter((dig) => (prefix * 10 + dig) % d === 0);
+    const invalidDigits = allDigits.filter((dig) => (prefix * 10 + dig) % d !== 0);
+
+    if (validDigits.length >= 1 && invalidDigits.length >= 3) {
+      const answerDigit = pickOne(validDigits);
+      const distractors = pickUnique(invalidDigits, 3);
+      const fullNum = prefix * 10 + answerDigit;
+      return makeChoiceQuestion(
+        `¿Qué cifra completa el hueco para que ${prefix}_ sea divisible por ${d}?`,
+        answerDigit,
+        `Con la cifra ${answerDigit} formamos ${fullNum}. ${explainDivisibility(fullNum, d)}`,
+        distractors
+      );
+    }
+  }
+
   const useWhichNumberStyle = tier === 1 ? Math.random() < 0.7 : Math.random() < 0.55;
 
   if (useWhichNumberStyle) {

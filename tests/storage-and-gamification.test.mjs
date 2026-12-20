@@ -7,6 +7,8 @@ import {
   loadData,
   saveData,
   migrateData,
+  mergePlayerData,
+  normalizeEmail,
   parseDateKey,
   toLocalDateKey,
 } from '../public/js/storage.js';
@@ -252,4 +254,52 @@ test('subject mastery, level progress, accuracy, and full badge catalog compute 
   const allBadges = getAllBadges(fullData, now);
   assert.equal(allBadges.length, 11);
   assert.equal(getUnlockedBadges(fullData, now).length, 11);
+});
+
+test('mergePlayerData preserves pre-cloud local progress and isolates distinct users on shared devices', () => {
+  // First-time sign-in with local pre-cloud progress (ownerUid: null) merges into cloud
+  const localGuest = migrateData({
+    xp: 180,
+    answered: 20,
+    correct: 18,
+    name: 'Tomás',
+    days: ['2026-12-16'],
+    byTopic: { multiples: { a: 10, c: 9 } },
+  });
+  const mergedFirst = mergePlayerData(localGuest, null, 'uid-tomas');
+  assert.equal(mergedFirst.ownerUid, 'uid-tomas');
+  assert.equal(mergedFirst.xp, 180);
+  assert.equal(mergedFirst.name, 'Tomás');
+
+  // Same user syncing offline + cloud unions days and preserves higher stats
+  const remoteTomas = migrateData({
+    ownerUid: 'uid-tomas',
+    xp: 250,
+    answered: 30,
+    correct: 25,
+    days: ['2026-12-15'],
+    parentEmail: 'padre@example.com',
+    byTopic: { multiples: { a: 15, c: 12 }, powers: { a: 10, c: 8 } },
+  });
+  const mergedSame = mergePlayerData(mergedFirst, remoteTomas, 'uid-tomas');
+  assert.equal(mergedSame.xp, 250);
+  assert.deepEqual(mergedSame.days, ['2026-12-15', '2026-12-16']);
+  assert.equal(mergedSame.parentEmail, 'padre@example.com');
+  assert.equal(mergedSame.byTopic.powers.a, 10);
+
+  // Different user (parent) signing in on Tomas's device does NOT absorb Tomas's XP
+  const remoteParent = migrateData({
+    ownerUid: 'uid-parent',
+    xp: 0,
+    answered: 0,
+    correct: 0,
+    name: 'Papá',
+  });
+  const mergedDifferent = mergePlayerData(mergedSame, remoteParent, 'uid-parent');
+  assert.equal(mergedDifferent.ownerUid, 'uid-parent');
+  assert.equal(mergedDifferent.xp, 0);
+  assert.equal(mergedDifferent.name, 'Papá');
+
+  assert.equal(normalizeEmail('  Padre@Example.COM '), 'padre@example.com');
+  assert.equal(normalizeEmail('invalid-email'), null);
 });
