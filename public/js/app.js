@@ -1,5 +1,10 @@
 import { getSubjectById, getTopicsForMode } from './curriculum.js';
 import {
+  FICHA_REPASO_BLOCKS,
+  getWorksheetBlockById,
+  getNextRecommendedBlock,
+} from './banks/ficha-repaso.js';
+import {
   loadData,
   saveData,
   clearData,
@@ -17,6 +22,7 @@ import {
 import {
   createQuizSession,
   createReviewQuizSession,
+  createWorksheetQuizSession,
   submitAnswer,
   advanceSession,
   buildSessionRecord,
@@ -44,12 +50,14 @@ let currentSession = null;
 let currentUser = null;
 let cloudConfigured = isFirebaseConfigured();
 let inspectedStudent = null;
+let selectedFichaBlockId = null;
 
 const ui = createUI();
 
 function syncViews() {
   ui.renderStats(playerData);
   ui.renderDifficultyControl(playerData);
+  ui.renderFicha(playerData, selectedFichaBlockId, selectFichaBlock, startWorksheetBlock);
   ui.renderModules(playerData, startQuiz);
   if (inspectedStudent) {
     ui.renderProgress(inspectedStudent.data, {
@@ -77,11 +85,37 @@ async function persistProfileToCloud() {
   }
 }
 
+function selectFichaBlock(blockId) {
+  selectedFichaBlockId = blockId;
+  ui.renderFicha(playerData, selectedFichaBlockId, selectFichaBlock, startWorksheetBlock);
+  document.getElementById('fichaSpotlight')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function startWorksheetBlock(blockId) {
+  const block = getWorksheetBlockById(blockId) || getNextRecommendedBlock(playerData.worksheetProgress);
+  if (!block) return;
+
+  inspectedStudent = null;
+  selectedFichaBlockId = block.id;
+  currentSession = createWorksheetQuizSession(block, playerData);
+
+  ui.renderQuizHeader(
+    `📋 Día ${block.day} · ${block.title}`,
+    `${block.sectionTitle} · ${block.questions.length} ejercicios paso a paso`
+  );
+  ui.showScreen('game');
+  ui.renderQuestion(currentSession, handleAnswer);
+}
+
 function navigate(screenId) {
   if (screenId === 'home') {
     inspectedStudent = null;
     ui.renderStats(playerData);
     ui.renderModules(playerData, startQuiz);
+  } else if (screenId === 'ficha') {
+    inspectedStudent = null;
+    selectedFichaBlockId = getNextRecommendedBlock(playerData.worksheetProgress).id;
+    ui.renderFicha(playerData, selectedFichaBlockId, selectFichaBlock, startWorksheetBlock);
   } else if (screenId === 'progress') {
     if (inspectedStudent) {
       ui.renderProgress(inspectedStudent.data, {
@@ -174,6 +208,7 @@ function handleNextQuestion() {
   }
 
   ui.renderStats(playerData);
+  ui.renderFicha(playerData, selectedFichaBlockId, selectFichaBlock, startWorksheetBlock);
   ui.renderModules(playerData, startQuiz);
   ui.renderProgress(playerData);
   ui.renderQuizResult(getQuizSummary(currentSession, rewards));
@@ -397,14 +432,24 @@ async function handleResetProgress() {
 
 function bindEvents() {
   document.getElementById('accountPill').addEventListener('click', () => navigate('profile'));
+  document.getElementById('openFichaBtn').addEventListener('click', () => navigate('ficha'));
   document.getElementById('dailyBtn').addEventListener('click', () => startQuiz('daily'));
   document.getElementById('reviewBtn').addEventListener('click', () => startQuiz('review'));
   document.getElementById('progressReviewBtn').addEventListener('click', () => startQuiz('review'));
   document.getElementById('exitInspectBtn').addEventListener('click', handleExitInspect);
   document.getElementById('nextBtn').addEventListener('click', handleNextQuestion);
-  document.getElementById('resultHomeBtn').addEventListener('click', () => navigate('home'));
+  document.getElementById('resultHomeBtn').addEventListener('click', () => {
+    navigate(currentSession?.worksheetBlockId ? 'ficha' : 'home');
+  });
   document.getElementById('resultRetryBtn').addEventListener('click', () => {
-    if (currentSession) startQuiz(currentSession.modeId);
+    if (!currentSession) return;
+    if (currentSession.worksheetBlockId) {
+      const nextDay = (currentSession.worksheetDay || 1) + 1;
+      const nextBlock = FICHA_REPASO_BLOCKS.find((b) => b.day === nextDay);
+      startWorksheetBlock(nextBlock ? nextBlock.id : currentSession.worksheetBlockId);
+      return;
+    }
+    startQuiz(currentSession.modeId);
   });
   document.getElementById('saveNameBtn').addEventListener('click', handleSaveName);
   document.getElementById('resetProgressBtn').addEventListener('click', handleResetProgress);

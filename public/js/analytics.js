@@ -1,4 +1,5 @@
 import { TOPIC_NAMES, getUnitIdForTopic, getSubjectById } from './curriculum.js';
+import { getWorksheetBlockById } from './banks/ficha-repaso.js';
 
 export function getUnresolvedMistakes(mistakes = []) {
   if (!Array.isArray(mistakes)) return [];
@@ -139,6 +140,8 @@ export function formatDateTimeEs(isoString) {
 export function formatModeNameEs(modeId) {
   if (modeId === 'daily') return '🚀 Despegue diario';
   if (modeId === 'review') return '🔁 Repaso de fallos';
+  const block = getWorksheetBlockById(modeId);
+  if (block) return `📋 Día ${block.day} · ${block.title}`;
   const subject = getSubjectById(modeId);
   return subject ? `${subject.emoji} ${subject.name}` : modeId;
 }

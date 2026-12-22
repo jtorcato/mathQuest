@@ -147,6 +147,7 @@ function buildRemoteProfilePayload(data, user) {
     dailyCompletions: normalized.dailyCompletions,
     parentEmail: normalizeEmail(normalized.parentEmail),
     seenBankIds: normalized.seenBankIds,
+    worksheetProgress: normalized.worksheetProgress,
     updatedAt: sdk.serverTimestamp(),
   };
 }

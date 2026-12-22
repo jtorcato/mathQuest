@@ -75,6 +75,15 @@
         <button type="button" class="primary" id="dailyBtn">Jugar</button>
       </div>
 
+      <div class="daily ficha-home-card" id="fichaHomeCard">
+        <div class="daily-icon ficha-icon" aria-hidden="true">📋</div>
+        <div class="grow">
+          <h3>Ficha de repaso · Plan diario <span class="qchip" id="fichaHomeCount">0/15</span></h3>
+          <p id="fichaHomeDesc">Hoy toca: Día 1 · 1. Restas llevando</p>
+        </div>
+        <button type="button" class="primary" id="openFichaBtn">Abrir</button>
+      </div>
+
       <div class="daily review-card" id="reviewCard" hidden>
         <div class="daily-icon review-icon" aria-hidden="true">🔁</div>
         <div class="grow">
@@ -90,6 +99,49 @@
       </div>
 
       <div class="grid" id="modules"></div>
+    </section>
+
+    <section id="ficha" class="screen">
+      <div class="topline">
+        <button type="button" class="back" data-back-home aria-label="Volver al inicio">‹</button>
+        <div>
+          <h2>📋 Ficha de repaso</h2>
+          <small>15 ejercicios diarios · 6.º de Primaria</small>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h3>Tu plan diario</h3>
+          <span class="qchip" id="fichaProgressText">0 de 15 días completados</span>
+        </div>
+        <div class="bar"><span id="fichaProgressBar"></span></div>
+      </div>
+
+      <div class="panel ficha-spotlight" id="fichaSpotlight">
+        <div class="panel-head">
+          <span class="status-badge in-progress" id="fichaDayBadge">🎯 Toca hoy · Día 1</span>
+          <small id="fichaPageMeta" style="color: var(--muted);">Pág. 1 · Cálculo escrito</small>
+        </div>
+        <h3 id="fichaSpotTitle">1. Restas llevando</h3>
+
+        <div class="theory-card">
+          <div class="theory-label">📖 Explicación de la materia</div>
+          <h4 id="fichaTheoryHeading"></h4>
+          <p id="fichaTheorySummary"></p>
+          <ul id="fichaTheorySteps"></ul>
+          <div class="theory-example" id="fichaTheoryExample"></div>
+        </div>
+
+        <div class="btn-row" style="margin-top: 14px;">
+          <button type="button" class="primary" id="startFichaBlockBtn">Empezar ejercicio (5 preguntas)</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3>Todos los ejercicios de la ficha (15 días)</h3>
+        <div class="ficha-list" id="fichaList"></div>
+      </div>
     </section>
 
     <section id="game" class="screen">
@@ -108,6 +160,14 @@
           <span>⭐ <b id="runXP">0</b> XP</span>
         </div>
         <div class="qprogress"><span id="qbar"></span></div>
+        <details class="theory-box" id="quizTheoryBox" hidden>
+          <summary id="quizTheorySummary">📖 Explicación rápida de la materia</summary>
+          <div class="theory-box-body">
+            <p id="quizTheoryText"></p>
+            <ul id="quizTheorySteps"></ul>
+            <div class="theory-example" id="quizTheoryExample"></div>
+          </div>
+        </details>
         <div class="visual-wrap" id="questionVisual" hidden></div>
         <div class="question" id="question">7 × 8 = ?</div>
         <div class="answers" id="answers"></div>
@@ -124,6 +184,10 @@
           <button type="button" class="primary" id="submitInputBtn">Comprobar</button>
         </div>
         <div class="feedback" id="feedback" aria-live="polite">Elige una respuesta.</div>
+        <div class="resolution-box" id="resolutionBox" hidden>
+          <div class="resolution-title">📝 Resumen de la resolución</div>
+          <ol class="resolution-steps" id="resolutionSteps"></ol>
+        </div>
         <div class="quiz-actions">
           <button type="button" class="primary" id="nextBtn" hidden>Siguiente →</button>
         </div>
@@ -314,6 +378,7 @@
 
     <nav class="bottom" id="bottomNav" aria-label="Navegación principal">
       <button type="button" data-screen="home" class="active" aria-current="page">🏠 Inicio</button>
+      <button type="button" data-screen="ficha" aria-current="false">📋 Ficha</button>
       <button type="button" data-screen="progress" aria-current="false">🏆 Progreso</button>
       <button type="button" data-screen="profile" aria-current="false">⚙️ Ajustes</button>
     </nav>

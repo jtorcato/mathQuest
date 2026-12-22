@@ -104,6 +104,45 @@ function sanitizeSeenBankIds(raw) {
   return [...unique].slice(-MAX_SEEN_BANK_IDS);
 }
 
+function sanitizeWorksheetProgress(raw) {
+  const clean = {};
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return clean;
+  for (const [blockId, entry] of Object.entries(raw)) {
+    if (!entry || typeof entry !== 'object') continue;
+    const total = sanitizeNumber(entry.total, 5) || 5;
+    const bestCorrect = Math.min(total, sanitizeNumber(entry.bestCorrect, 0));
+    const attempts = sanitizeNumber(entry.attempts, 1);
+    const completedAt = typeof entry.completedAt === 'string' && entry.completedAt ? entry.completedAt : null;
+    clean[blockId] = { completedAt, bestCorrect, total, attempts };
+  }
+  return clean;
+}
+
+function mergeWorksheetProgress(localMap, remoteMap) {
+  const merged = {};
+  const ids = new Set([...Object.keys(localMap || {}), ...Object.keys(remoteMap || {})]);
+  for (const id of ids) {
+    const l = localMap?.[id];
+    const r = remoteMap?.[id];
+    if (!l) {
+      merged[id] = { ...r };
+      continue;
+    }
+    if (!r) {
+      merged[id] = { ...l };
+      continue;
+    }
+    const total = Math.max(l.total || 5, r.total || 5);
+    merged[id] = {
+      completedAt: l.completedAt || r.completedAt || null,
+      bestCorrect: Math.min(total, Math.max(l.bestCorrect || 0, r.bestCorrect || 0)),
+      total,
+      attempts: Math.max(l.attempts || 0, r.attempts || 0),
+    };
+  }
+  return merged;
+}
+
 export function createDefaultData() {
   return {
     schemaVersion: CURRENT_SCHEMA_VERSION,
@@ -122,6 +161,7 @@ export function createDefaultData() {
     dailyCompletions: 0,
     parentEmail: null,
     seenBankIds: [],
+    worksheetProgress: {},
     recentSessions: [],
     mistakes: [],
   };
@@ -156,6 +196,7 @@ export function migrateData(raw) {
     dailyCompletions: sanitizeNumber(raw.dailyCompletions, 0),
     parentEmail: normalizeEmail(raw.parentEmail),
     seenBankIds: sanitizeSeenBankIds(raw.seenBankIds),
+    worksheetProgress: sanitizeWorksheetProgress(raw.worksheetProgress),
     recentSessions: sanitizeSessions(raw.recentSessions),
     mistakes: sanitizeMistakes(raw.mistakes),
   };
@@ -245,6 +286,7 @@ export function mergePlayerData(localRaw, remoteRaw, targetUid = null) {
     dailyCompletions: Math.max(local.dailyCompletions, remote.dailyCompletions),
     parentEmail: remote.parentEmail || local.parentEmail,
     seenBankIds: sanitizeSeenBankIds([...(remote.seenBankIds || []), ...(local.seenBankIds || [])]),
+    worksheetProgress: mergeWorksheetProgress(local.worksheetProgress, remote.worksheetProgress),
     recentSessions: mergeSessions(local.recentSessions, remote.recentSessions),
     mistakes: mergeMistakes(local.mistakes, remote.mistakes),
   });
@@ -254,6 +296,30 @@ export function recordSeenBankIds(data, ids = []) {
   if (!Array.isArray(ids) || ids.length === 0) return data;
   data.seenBankIds = sanitizeSeenBankIds([...(data.seenBankIds || []), ...ids]);
   return data;
+}
+
+export function recordWorksheetBlockCompletion(
+  data,
+  blockId,
+  correctCount,
+  totalQuestions,
+  now = new Date()
+) {
+  if (!blockId) return { firstTime: false };
+  if (!data.worksheetProgress || typeof data.worksheetProgress !== 'object') {
+    data.worksheetProgress = {};
+  }
+  const prev = data.worksheetProgress[blockId];
+  const firstTime = !prev || !prev.completedAt;
+  const isoNow = now instanceof Date ? now.toISOString() : new Date(now).toISOString();
+
+  data.worksheetProgress[blockId] = {
+    completedAt: prev?.completedAt || isoNow,
+    bestCorrect: Math.max(prev?.bestCorrect || 0, correctCount || 0),
+    total: totalQuestions || prev?.total || 5,
+    attempts: (prev?.attempts || 0) + 1,
+  };
+  return { firstTime };
 }
 
 export function appendLocalSession(data, sessionRecord, newMistakes = []) {

@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'math-quest-v7';
+const CACHE_VERSION = 'math-quest-v8';
 const CACHE_PREFIX = 'math-quest-';
 
 const PRECACHE_FILES = [
@@ -18,6 +18,7 @@ const PRECACHE_FILES = [
   './js/storage.js',
   './js/ui.js',
   './js/visuals.js',
+  './js/banks/ficha-repaso.js',
   './js/banks/primer-trimestre.js',
   './js/generators/basics.js',
   './js/generators/index.js',

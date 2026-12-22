@@ -17,11 +17,17 @@ import {
   formatModeNameEs,
 } from './analytics.js';
 import { renderQuestionVisual } from './visuals.js';
+import {
+  FICHA_REPASO_BLOCKS,
+  getNextRecommendedBlock,
+  getWorksheetStats,
+} from './banks/ficha-repaso.js';
 
 export function createUI() {
   const els = {
     screens: {
       home: document.getElementById('home'),
+      ficha: document.getElementById('ficha'),
       game: document.getElementById('game'),
       progress: document.getElementById('progress'),
       profile: document.getElementById('profile'),
@@ -44,6 +50,19 @@ export function createUI() {
     levelBar: document.getElementById('levelBar'),
     homeDifficultyChip: document.getElementById('homeDifficultyChip'),
     dailyStatus: document.getElementById('dailyStatus'),
+    fichaHomeCount: document.getElementById('fichaHomeCount'),
+    fichaHomeDesc: document.getElementById('fichaHomeDesc'),
+    fichaProgressText: document.getElementById('fichaProgressText'),
+    fichaProgressBar: document.getElementById('fichaProgressBar'),
+    fichaDayBadge: document.getElementById('fichaDayBadge'),
+    fichaPageMeta: document.getElementById('fichaPageMeta'),
+    fichaSpotTitle: document.getElementById('fichaSpotTitle'),
+    fichaTheoryHeading: document.getElementById('fichaTheoryHeading'),
+    fichaTheorySummary: document.getElementById('fichaTheorySummary'),
+    fichaTheorySteps: document.getElementById('fichaTheorySteps'),
+    fichaTheoryExample: document.getElementById('fichaTheoryExample'),
+    startFichaBlockBtn: document.getElementById('startFichaBlockBtn'),
+    fichaList: document.getElementById('fichaList'),
     reviewCard: document.getElementById('reviewCard'),
     reviewCardDesc: document.getElementById('reviewCardDesc'),
     modules: document.getElementById('modules'),
@@ -55,6 +74,11 @@ export function createUI() {
     qdiff: document.getElementById('qdiff'),
     runXP: document.getElementById('runXP'),
     qbar: document.getElementById('qbar'),
+    quizTheoryBox: document.getElementById('quizTheoryBox'),
+    quizTheorySummary: document.getElementById('quizTheorySummary'),
+    quizTheoryText: document.getElementById('quizTheoryText'),
+    quizTheorySteps: document.getElementById('quizTheorySteps'),
+    quizTheoryExample: document.getElementById('quizTheoryExample'),
     questionVisual: document.getElementById('questionVisual'),
     question: document.getElementById('question'),
     answers: document.getElementById('answers'),
@@ -62,7 +86,11 @@ export function createUI() {
     answerInput: document.getElementById('answerInput'),
     submitInputBtn: document.getElementById('submitInputBtn'),
     feedback: document.getElementById('feedback'),
+    resolutionBox: document.getElementById('resolutionBox'),
+    resolutionSteps: document.getElementById('resolutionSteps'),
     nextBtn: document.getElementById('nextBtn'),
+    resultHomeBtn: document.getElementById('resultHomeBtn'),
+    resultRetryBtn: document.getElementById('resultRetryBtn'),
     resultEmoji: document.getElementById('resultEmoji'),
     resultHeadline: document.getElementById('resultHeadline'),
     resultDetail: document.getElementById('resultDetail'),
@@ -239,6 +267,13 @@ export function createUI() {
     const difficulties = computeTopicDifficulties(data.byTopic, data.recentSessions, data.mistakes);
     const weakCount = difficulties.filter((d) => d.level === 'needs-work').length;
 
+    const wsStats = getWorksheetStats(data.worksheetProgress);
+    const nextBlock = getNextRecommendedBlock(data.worksheetProgress);
+    els.fichaHomeCount.textContent = `${wsStats.completedCount}/${wsStats.totalBlocks}`;
+    els.fichaHomeDesc.textContent = wsStats.allDone
+      ? '🎉 ¡Ficha completa! Puedes repasar cualquier día cuando quieras.'
+      : `Hoy toca: Día ${nextBlock.day} · ${nextBlock.title}`;
+
     if (unresolved.length > 0 || weakCount > 0) {
       els.reviewCard.hidden = false;
       if (unresolved.length > 0) {
@@ -265,6 +300,88 @@ export function createUI() {
     }
 
     els.difficultyDesc.textContent = `${meta.emoji} ${meta.label}: ${meta.desc}.`;
+  }
+
+  function renderFicha(data, selectedBlockId, onSelectBlock, onStartBlock) {
+    const progress = data.worksheetProgress || {};
+    const stats = getWorksheetStats(progress);
+    const recommended = getNextRecommendedBlock(progress);
+    const activeBlock =
+      FICHA_REPASO_BLOCKS.find((b) => b.id === selectedBlockId) || recommended;
+
+    els.fichaProgressText.textContent = `${stats.completedCount} de ${stats.totalBlocks} días completados`;
+    els.fichaProgressBar.style.width = `${stats.pct}%`;
+
+    const activeState = progress[activeBlock.id];
+    if (activeState?.completedAt) {
+      els.fichaDayBadge.className = 'status-badge mastered';
+      els.fichaDayBadge.textContent = `✅ Día ${activeBlock.day} · Completado (${activeState.bestCorrect}/${activeState.total})`;
+    } else if (activeBlock.id === recommended.id) {
+      els.fichaDayBadge.className = 'status-badge in-progress';
+      els.fichaDayBadge.textContent = `🎯 Toca hoy · Día ${activeBlock.day}`;
+    } else {
+      els.fichaDayBadge.className = 'status-badge in-progress';
+      els.fichaDayBadge.textContent = `📅 Día ${activeBlock.day} de ${stats.totalBlocks}`;
+    }
+
+    els.fichaPageMeta.textContent = `Pág. ${activeBlock.page} · ${activeBlock.sectionTitle}`;
+    els.fichaSpotTitle.textContent = `${activeBlock.emoji} ${activeBlock.title}`;
+    els.fichaTheoryHeading.textContent = activeBlock.theory.heading;
+    els.fichaTheorySummary.textContent = activeBlock.theory.summary;
+
+    els.fichaTheorySteps.textContent = '';
+    for (const stepText of activeBlock.theory.steps) {
+      const li = document.createElement('li');
+      li.textContent = stepText;
+      els.fichaTheorySteps.appendChild(li);
+    }
+    els.fichaTheoryExample.textContent = activeBlock.theory.example;
+
+    els.startFichaBlockBtn.textContent = activeState?.completedAt
+      ? `Practicar de nuevo (${activeBlock.questions.length} preguntas)`
+      : `Empezar Día ${activeBlock.day} (${activeBlock.questions.length} preguntas)`;
+    els.startFichaBlockBtn.onclick = () => onStartBlock(activeBlock.id);
+
+    els.fichaList.textContent = '';
+    for (const block of FICHA_REPASO_BLOCKS) {
+      const state = progress[block.id];
+      const isDone = Boolean(state?.completedAt);
+      const isToday = !stats.allDone && block.id === recommended.id;
+      const isSelected = block.id === activeBlock.id;
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `ficha-item${isSelected ? ' selected' : ''}${isDone ? ' done' : ''}`;
+      btn.addEventListener('click', () => onSelectBlock(block.id));
+
+      const main = document.createElement('div');
+      main.className = 'ficha-item-main';
+
+      const title = document.createElement('div');
+      title.className = 'ficha-item-title';
+      title.textContent = `Día ${block.day} · ${block.emoji} ${block.title}`;
+
+      const sub = document.createElement('div');
+      sub.className = 'ficha-item-sub';
+      sub.textContent = `${block.sectionTitle} · ${block.questions.length} ejercicios`;
+
+      main.append(title, sub);
+
+      const badge = document.createElement('span');
+      if (isDone) {
+        badge.className = 'status-badge mastered';
+        badge.textContent = `✅ ${state.bestCorrect}/${state.total}`;
+      } else if (isToday) {
+        badge.className = 'status-badge in-progress';
+        badge.textContent = '🎯 Hoy';
+      } else {
+        badge.className = 'qchip';
+        badge.textContent = 'Pendiente';
+      }
+
+      btn.append(main, badge);
+      els.fichaList.appendChild(btn);
+    }
   }
 
   function renderModules(data, onSelectSubject) {
@@ -589,7 +706,9 @@ export function createUI() {
     const topicLabel = TOPIC_NAMES[q.topic] || '';
 
     let modeTag = '';
-    if (q.source === 'mistake-review') {
+    if (q.source === 'worksheet') {
+      modeTag = `📋 Día ${session.worksheetDay} · `;
+    } else if (q.source === 'mistake-review') {
       modeTag = '🔁 Fallo anterior · ';
     } else if (format === 'boolean') {
       modeTag = '✅/❌ V o F · ';
@@ -611,6 +730,28 @@ export function createUI() {
     els.nextBtn.hidden = true;
     els.nextBtn.textContent =
       session.index === total - 1 ? 'Ver resultado →' : 'Siguiente →';
+
+    // Reset resolution box for the new question
+    els.resolutionBox.hidden = true;
+    els.resolutionSteps.textContent = '';
+
+    // Show concise theory explanation box for worksheet exercises
+    if (session.theory) {
+      els.quizTheoryBox.hidden = false;
+      els.quizTheoryBox.open = session.index === 0;
+      els.quizTheorySummary.textContent = `📖 ${session.theory.heading} (toca para ver u ocultar)`;
+      els.quizTheoryText.textContent = session.theory.summary;
+      els.quizTheorySteps.textContent = '';
+      for (const s of session.theory.steps) {
+        const li = document.createElement('li');
+        li.textContent = s;
+        els.quizTheorySteps.appendChild(li);
+      }
+      els.quizTheoryExample.textContent = session.theory.example;
+    } else {
+      els.quizTheoryBox.hidden = true;
+      els.quizTheoryBox.open = false;
+    }
 
     // Render optional inline SVG visual
     els.questionVisual.textContent = '';
@@ -710,6 +851,19 @@ export function createUI() {
       ? `✨ ¡Muy bien! +${outcome.xpEarned} XP. `
       : '💡 ¡Buen intento! ';
     els.feedback.textContent = prefix + outcome.explain;
+
+    if (Array.isArray(outcome.steps) && outcome.steps.length > 0) {
+      els.resolutionSteps.textContent = '';
+      for (const line of outcome.steps) {
+        const li = document.createElement('li');
+        li.textContent = line;
+        els.resolutionSteps.appendChild(li);
+      }
+      els.resolutionBox.hidden = false;
+    } else {
+      els.resolutionBox.hidden = true;
+    }
+
     els.nextBtn.hidden = false;
   }
 
@@ -722,6 +876,17 @@ export function createUI() {
     els.resultXP.textContent = `+${summary.xp}`;
     els.resultPct.textContent = `${summary.pct}%`;
 
+    if (summary.isWorksheet) {
+      els.resultHomeBtn.textContent = 'Volver a la ficha';
+      els.resultRetryBtn.textContent =
+        summary.worksheetDay && summary.worksheetDay < FICHA_REPASO_BLOCKS.length
+          ? `Siguiente (Día ${summary.worksheetDay + 1}) →`
+          : 'Repetir bloque';
+    } else {
+      els.resultHomeBtn.textContent = 'Volver al inicio';
+      els.resultRetryBtn.textContent = 'Otra ronda';
+    }
+
     if (summary.leveledUp && summary.newLevel) {
       els.resultLevelUp.textContent = `🎉 ¡Has subido al Nivel ${summary.newLevel}!`;
       els.resultLevelUp.hidden = false;
@@ -730,7 +895,8 @@ export function createUI() {
     }
 
     if (summary.bonusXP > 0) {
-      els.resultBonus.textContent = `🚀 ¡Bono de misión diaria! +${summary.bonusXP} XP`;
+      els.resultBonus.textContent =
+        summary.bonusLabel || `🚀 ¡Bono! +${summary.bonusXP} XP`;
       els.resultBonus.hidden = false;
     } else {
       els.resultBonus.hidden = true;
@@ -882,6 +1048,7 @@ export function createUI() {
     showConfirm,
     renderStats,
     renderDifficultyControl,
+    renderFicha,
     renderModules,
     renderProgress,
     renderQuizHeader,

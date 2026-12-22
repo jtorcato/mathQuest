@@ -1,5 +1,10 @@
 import { getSubjectById } from './curriculum.js';
-import { toLocalDateKey, normalizeDays } from './storage.js';
+import {
+  toLocalDateKey,
+  normalizeDays,
+  recordWorksheetBlockCompletion,
+} from './storage.js';
+import { WORKSHEET_COMPLETION_BONUS_XP } from './banks/ficha-repaso.js';
 
 export const XP_PER_CORRECT = 10;
 export const XP_PER_LEVEL = 100;
@@ -132,6 +137,21 @@ export function applyQuizCompletionRewards(data, session, now = new Date()) {
     data.dailyCompletions = (data.dailyCompletions || 0) + 1;
   }
 
+  let worksheetBonusAwarded = 0;
+  if (session.worksheetBlockId) {
+    const { firstTime } = recordWorksheetBlockCompletion(
+      data,
+      session.worksheetBlockId,
+      session.correct,
+      session.questions.length,
+      now
+    );
+    if (firstTime) {
+      worksheetBonusAwarded = WORKSHEET_COMPLETION_BONUS_XP;
+      data.xp += WORKSHEET_COMPLETION_BONUS_XP;
+    }
+  }
+
   if (session.questions.length > 0 && session.correct === session.questions.length) {
     data.perfectQuizzes = (data.perfectQuizzes || 0) + 1;
   }
@@ -144,6 +164,7 @@ export function applyQuizCompletionRewards(data, session, now = new Date()) {
 
   return {
     dailyBonusAwarded,
+    worksheetBonusAwarded,
     leveledUp,
     newLevel: levelAfter,
     newBadges,

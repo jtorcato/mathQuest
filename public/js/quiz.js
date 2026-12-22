@@ -128,6 +128,49 @@ export function createReviewQuizSession(playerData, length = QUIZ_LENGTH, nowMs 
   };
 }
 
+export function createWorksheetQuizSession(block, playerData = null, nowMs = Date.now()) {
+  if (!block || !Array.isArray(block.questions) || block.questions.length === 0) {
+    throw new Error('Invalid worksheet block.');
+  }
+
+  const questions = block.questions.map((item, idx) => ({
+    q: item.q,
+    a: String(item.a),
+    opts: shuffle([...item.opts]),
+    explain: item.explain,
+    steps: Array.isArray(item.steps) ? [...item.steps] : [],
+    topic: block.topic,
+    difficulty: 2,
+    format: 'choice',
+    source: 'worksheet',
+    worksheetBlockId: block.id,
+    worksheetIndex: idx + 1,
+  }));
+
+  return {
+    id: makeId('s'),
+    modeId: block.id,
+    worksheetBlockId: block.id,
+    worksheetDay: block.day,
+    theory: block.theory,
+    difficultyMode: 'ficha',
+    questions,
+    index: 0,
+    xp: 0,
+    correct: 0,
+    locked: false,
+    finished: false,
+    startedAt: new Date(nowMs).toISOString(),
+    startedAtMs: nowMs,
+    questionShownAtMs: nowMs,
+    items: [],
+    resolvedMistakeIds: [],
+    seenBankIdsThisRun: [],
+    initialLevel: playerData ? getLevel(playerData.xp) : 1,
+    initialBadgeIds: playerData ? getUnlockedBadges(playerData).map((b) => b.id) : [],
+  };
+}
+
 export function getCurrentQuestion(session) {
   if (!session || session.index < 0 || session.index >= session.questions.length) {
     return null;
@@ -202,6 +245,7 @@ export function submitAnswer(session, selectedValue, playerData, nowMs = Date.no
     isCorrect,
     correctAnswer: question.a,
     explain: question.explain,
+    steps: question.steps || [],
     xpEarned: isCorrect ? XP_PER_CORRECT : 0,
     responseTimeMs,
     item,
@@ -248,7 +292,7 @@ export function buildSessionRecord(session, rewards = {}, nowMs = Date.now()) {
     totalQuestions: session.items.length || session.questions.length,
     correctCount: session.correct,
     xpEarned: session.xp,
-    bonusXP: rewards.dailyBonusAwarded || 0,
+    bonusXP: (rewards.dailyBonusAwarded || 0) + (rewards.worksheetBonusAwarded || 0),
     topicBreakdown,
     items: (session.items || []).map((item) => ({ ...item })),
   };
@@ -282,7 +326,13 @@ export function getQuizSummary(session, rewards = {}) {
   const total = session.questions.length;
   const correct = session.correct;
   const pct = total > 0 ? Math.round((correct / total) * 100) : 0;
-  const bonusXP = rewards.dailyBonusAwarded || 0;
+  const bonusXP = (rewards.dailyBonusAwarded || 0) + (rewards.worksheetBonusAwarded || 0);
+  const bonusLabel =
+    rewards.worksheetBonusAwarded > 0
+      ? `📋 ¡Bloque diario de ficha completado! +${rewards.worksheetBonusAwarded} XP`
+      : rewards.dailyBonusAwarded > 0
+        ? `🚀 ¡Bono de misión diaria! +${rewards.dailyBonusAwarded} XP`
+        : '';
 
   let emoji = '💪';
   let headline = '¡Sigue entrenando!';
@@ -302,9 +352,13 @@ export function getQuizSummary(session, rewards = {}) {
     correct,
     xp: session.xp + bonusXP,
     bonusXP,
+    bonusLabel,
     pct,
     emoji,
     headline,
+    isWorksheet: Boolean(session.worksheetBlockId),
+    worksheetBlockId: session.worksheetBlockId || null,
+    worksheetDay: session.worksheetDay || null,
     leveledUp: Boolean(rewards.leveledUp),
     newLevel: rewards.newLevel || null,
     newBadges: rewards.newBadges || [],
